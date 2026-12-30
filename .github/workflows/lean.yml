@@ -1,0 +1,26 @@
+name: Test the proof checker
+# Shows that honest proofs pass, and that false claims and cheating do not. Uses no credits.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [lean/lakefile.toml, lean/lean-toolchain, lean/lake-manifest.json, lean/Ramanujan/**, src/ramanujan/lean.py, src/ramanujan/prover.py, tests/lean_selftest.py, .github/workflows/lean.yml, .github/actions/**]
+permissions:
+  contents: read
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [statements, honest, cheats-0, cheats-1, sandbox]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/lean
+      - run: PYTHONPATH=tests uv run python tests/lean_selftest.py ${{ matrix.part }}
+        env: {PROBE: this-must-not-reach-lean}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always() && matrix.part == 'statements'
+        with: {name: lake-manifest, path: lean/lake-manifest.json}

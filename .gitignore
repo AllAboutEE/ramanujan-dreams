@@ -4,3 +4,4 @@ __pycache__/
 _site/
 .pytest_cache/
 .work/
+lean/.lake/

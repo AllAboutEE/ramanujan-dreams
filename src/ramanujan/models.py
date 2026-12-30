@@ -81,3 +81,10 @@ class Literature(Shape):
 class Diary(Shape):
     entry: str
     motif: str
+
+
+class ProofAttempt(Shape):
+    plan: str
+    lemmas: str
+    proof: str
+    look_up: list[str]

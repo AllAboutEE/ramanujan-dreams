@@ -41,6 +41,17 @@ def post_comment(config, record):
            "--body-file", "-", body=comment_text(record))
 
 
+def post_proof(config, claim, problem, entry):
+    """Tell the issue about a new proof."""
+    formula = f"$${claim['result']['latex']}$$" if claim["result"]["latex"] else claim["title"]
+    link = f"https://github.com/{config['repo']}/blob/main/{entry['file']}"
+    text = (f"## Proven: {claim['title']}\n\n{formula}\n\nThe Lean proof checker accepted a complete proof "
+            f"of this formula. [Read the proof]({link})\n\nProven means true. It does not mean the formula "
+            f"is new, or that the whole problem is solved.\n\n---\n{NOTICE}")
+    gh("issue", "comment", str(problem["number"]), "--repo", config["repo"], "--body-file", "-",
+       body=text.replace("@", "@\u200b"))
+
+
 def announce_end(config):
     found = json.loads(gh("issue", "list", "--repo", config["repo"], "--state", "all",
                           "--search", f'"{ENDING}" in:title', "--json", "title"))

@@ -23,7 +23,13 @@ def load_config(root):
 
 
 def load_days(data):
-    return [json.loads(p.read_text()) for p in sorted((Path(data) / "days").glob("*/day.json"))]
+    """All saved days. Proofs are added here, so the saved days are never rewritten."""
+    days = [json.loads(p.read_text()) for p in sorted((Path(data) / "days").glob("*/day.json"))]
+    proofs = {p["id"]: p for p in read_jsonl(Path(data) / "proofs.jsonl") if p["proven"]}
+    for day in days:
+        for i, claim in enumerate(day["claims"], 1):
+            claim["proof"] = proofs.get(f"{day['date']}-{i}")
+    return days
 
 
 class Day:
@@ -86,6 +92,30 @@ class Day:
         return ("A correspondent has written to him with this problem. He reads it in the terms of "
                 f"his own time.\n<letter>\n{self.problem['title']}\n\n{self.problem['body']}\n</letter>")
 
+    def _proof_news(self):
+        """Results from proof sessions since his last day, carried by someone he knew."""
+        if not self.days:
+            return ""
+        claims = {f"{d['date']}-{i}": c for d in self.days for i, c in enumerate(d["claims"], 1)}
+        news = [p for p in read_jsonl(self.data / "proofs.jsonl")
+                if p["at"] > self.days[-1]["written_at"] and p["id"] in claims]
+        if not news:
+            return ""
+        # Hardy's first request for proofs reached Madras at the end of February 1913.
+        if self.today.isoformat() < "1913-03-01":
+            source = "S. Narayana Aiyar has gone over some of his older formulas and returns the slate"
+        elif self.today.isoformat() < "1914-04-14":
+            source = "A letter from G. H. Hardy has come about some of his older formulas"
+        else:
+            source = "G. H. Hardy has gone over some of his older formulas with him"
+        lines = [f"{source}:"]
+        for p in news:
+            c = claims[p["id"]]
+            lines.append(f"- {c['title']}: {c['lhs']} {c['relation']} {c['rhs']} -> "
+                         + ("a complete proof exists. It is certain now." if p["proven"]
+                            else "no proof has been found yet. It may still be true, but it needs one."))
+        return "\n".join(lines)
+
     def _yesterday(self):
         if not self.days or not self.days[-1]["claims"]:
             return ""
@@ -115,7 +145,7 @@ class Day:
             earlier = "\n\n".join(s["narrative"] for s in scenes) or "Nothing yet."
             scene, _ = self.claude.ask(
                 "slate" if slate else "scene", system,
-                f"{background}\n\n{self._yesterday() if slate else ''}\n\nEarlier today:\n{earlier}\n\n"
+                f"{background}\n\n{self._yesterday() + chr(10) + self._proof_news() if slate else ''}\n\nEarlier today:\n{earlier}\n\n"
                 f"The scene to write: {json.dumps(item)}", Scene)
             scenes.append({**item, **scene.model_dump(), "speech": scene.speech[:90],
                            "stuck_on": scene.stuck_on if slate else None})
@@ -129,6 +159,9 @@ class Day:
             sentences = [s.strip() for s in scene["narrative"].split(". ") if len(s) > 20]
             scraps += self.rng.sample(sentences, min(2, len(sentences)))
         scraps += [f"An old memory: {m['motif']}. {m['entry']}" for m in chosen]
+        proven = [c for d in self.days for c in d["claims"] if c["proof"]]
+        scraps += [f"A formula he now knows is certain: {c['title']}, {c['lhs']} {c['relation']} {c['rhs']}"
+                   for c in self.rng.sample(proven, min(1, len(proven)))]
         self.rng.shuffle(scraps)
         dream, _ = self.claude.ask("dream", self.prompt("dream"),
                                    "Scraps:\n" + "\n".join(f"- {s}" for s in scraps), Dream)
@@ -215,8 +248,14 @@ def _syntax_errors(claims):
     return errors
 
 
+def shown_verdict(claim):
+    return "proven" if claim.get("proof") else claim["result"]["verdict"]
+
+
 def verdict_label(claim):
     verdict, book = claim["result"]["verdict"], claim.get("literature")
+    if claim.get("proof"):
+        return "proven, already known" if book and book["status"] == "known" else "proven"
     if verdict == "survived" and book and book["status"] != "not searched":
         return "survived, already known" if book["status"] == "known" else "survived, no match found"
     return verdict

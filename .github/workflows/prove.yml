@@ -1,0 +1,93 @@
+name: Try to prove formulas
+on:
+  workflow_dispatch:
+    inputs:
+      pilot: {description: Use known results instead of his formulas, type: boolean, default: false}
+  # Turn this on after reviewing the pilot:
+  # schedule:
+  #   - cron: "43 14 * * 0"
+permissions: {}
+concurrency:
+  group: prove
+jobs:
+  # Can spend credits, but cannot change anything. Lean runs in a sandbox.
+  attempt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: read
+      issues: read
+      copilot-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: main, persist-credentials: false}
+      - uses: ./.github/actions/lean
+      - run: npm install --global --no-fund --no-audit @github/copilot@1.0.129
+      - run: uv run ramanujan prove ${{ inputs.pilot && '--pilot' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with: {name: proofs, path: .work/proofs, include-hidden-files: true}
+  # A clean machine with no credentials decides what counts as proven.
+  verify:
+    needs: attempt
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      verified: ${{ steps.verify.outputs.verified }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: main, persist-credentials: false}
+      - uses: ./.github/actions/lean
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with: {name: proofs, path: .work/proofs}
+      - id: verify
+        run: uv run ramanujan verify ${{ inputs.pilot && '--pilot' || '' }}
+  # Can write to the repository, so it never runs Lean.
+  save:
+    needs: [attempt, verify]
+    if: always() && needs.attempt.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: simulate
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: main, persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --frozen --no-dev
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with: {name: proofs, path: .work/proofs}
+      - run: uv run --no-dev ramanujan save-proofs
+        env:
+          VERIFIED: ${{ needs.verify.outputs.verified }}
+      - name: Save the results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/proofs.jsonl data/costs.jsonl lean/Proved
+          if git diff --cached --quiet; then echo "Nothing to save"; exit 0; fi
+          git commit -q -m "Record a proof session"
+          gh auth setup-git
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+      - run: uv run --no-dev ramanujan comment-proofs
+        env:
+          GH_TOKEN: ${{ github.token }}
+  publish:
+    needs: save
+    if: always() && needs.save.result == 'success'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml

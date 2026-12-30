@@ -10,14 +10,16 @@ from string import Template
 import yaml
 
 from .llm import read_jsonl
-from .pipeline import load_days, verdict_label
+from .pipeline import load_days, shown_verdict, verdict_label
 
-VERDICTS = ("survived", "inconclusive", "refuted", "trivial")
+VERDICTS = ("proven", "survived", "inconclusive", "refuted", "trivial")
 
 
 def build(root, data, config, out):
     root, data, out = Path(root), Path(data), Path(out)
     days = load_days(data)
+    for claim in (c for d in days for c in d["claims"] if c["proof"]):
+        claim["proof"]["url"] = f"https://github.com/{config['repo']}/blob/main/{claim['proof']['file']}"
     template = Template((root / "web" / "template.html").read_text())
     shutil.rmtree(out, ignore_errors=True)
     (out / "days").mkdir(parents=True)
@@ -56,7 +58,7 @@ def _day_json(day):
         "date": _long_date(day["date"]),
         "abroad": day["date"] >= "1914-03-17",
         "scenes": [{k: s[k] for k in ("place", "time", "weather", "activity", "speech")} for s in day["scenes"]],
-        "claims": [{"latex": c["result"]["latex"], "title": c["title"], "verdict": c["result"]["verdict"]}
+        "claims": [{"latex": c["result"]["latex"], "title": c["title"], "verdict": shown_verdict(c)}
                    for c in day["claims"]],
     }
     return json.dumps(slim).replace("<", "\\u003c").replace("&", "\\u0026")
@@ -74,7 +76,7 @@ def _formula(claim):
 
 
 def _mark(claim):
-    return f'<span class="mark {claim["result"]["verdict"]}">{escape(verdict_label(claim))}</span>'
+    return f'<span class="mark {shown_verdict(claim)}">{escape(verdict_label(claim))}</span>'
 
 
 def _claim(claim):
@@ -84,6 +86,9 @@ def _claim(claim):
     if example:
         parts.append(f" Left side: {escape(example['left'])}. Right side: {escape(example['right'])}.")
     parts.append("</p>")
+    if claim.get("proof"):
+        parts.append(f'<p><b>Proof:</b> The Lean proof checker accepted a complete proof. '
+                     f'<a href="{escape(claim["proof"]["url"])}">Read it</a></p>')
     if claim["link_to_problem"]:
         parts.append(f'<p><b>For the problem:</b> {escape(claim["link_to_problem"])}</p>')
     book = claim.get("literature")
@@ -140,7 +145,7 @@ def _claims_table(days):
     rows = []
     for day in reversed(days):
         for c in day["claims"]:
-            rows.append(f'<tr data-verdict="{c["result"]["verdict"]}"><td><a href="days/{day["date"]}.html">'
+            rows.append(f'<tr data-verdict="{shown_verdict(c)}"><td><a href="days/{day["date"]}.html">'
                         f'{_long_date(day["date"])}</a></td><td>{escape(c["title"])}{_formula(c)}</td>'
                         f"<td>{_mark(c)}</td></tr>")
     if not rows:

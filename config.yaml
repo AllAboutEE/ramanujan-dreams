@@ -8,12 +8,15 @@ provider: copilot
 models: {copilot: claude-opus-5.6, anthropic: claude-opus-5-6}
 # Safety filters sometimes block harmless maths by mistake. Copilot then asks this model once.
 copilot_backup: claude-opus-5.5
-effort: {plan: low, scene: medium, slate: high, dream: high, waking: high, literature: medium, diary: low}
+effort: {plan: low, scene: medium, slate: high, dream: high, waking: high, literature: medium, diary: low, prove: high}
 
 # Spending limits in US dollars. A call is only made if its worst case fits.
 # One Copilot credit is $0.01. Copilot Pro+ includes 7,000 credits a month.
 max_per_run: 3.00
 max_per_month: 60.00
+# Proof sessions have their own share of the monthly limit. Days can use the rest.
+max_per_proof_session: 5.00
+max_proofs_per_month: 20.00
 
 # The simulated clock
 start_date: 1912-03-01

@@ -14,7 +14,6 @@ from pydantic import ValidationError
 # US dollars per million tokens: input, output, cache write, cache read.
 PRICES = {
     "claude-opus-5-6": (4.00, 20.00, 5.00, 0.20),
-    "claude-opus-5.5": (4.00, 20.00, 5.00, 0.20),
     "claude-opus-5-5": (4.00, 20.00, 5.00, 0.20),
     "claude-opus-5.6": (4.00, 20.00, 5.00, 0.20),
     "claude-opus-5.5": (4.00, 20.00, 5.00, 0.20),
@@ -40,12 +39,14 @@ class NoUsableAnswer(RuntimeError):
 class Ledger:
     """Appends each call's cost to a file, including calls in failed runs."""
 
-    def __init__(self, path, per_run, per_month, now=None):
+    def __init__(self, path, per_run, per_month, now=None, proofs=False):
+        """Proofs and simulated days have separate monthly limits, so neither can use up the other's."""
         self.path, self.per_run, self.per_month = Path(path), per_run, per_month
         self.now = now or datetime.now(timezone.utc)
         self.this_run = 0.0
         month = self.now.strftime("%Y-%m")
-        self.this_month = sum(e["usd"] for e in read_jsonl(self.path) if e["at"].startswith(month))
+        self.this_month = sum(e["usd"] for e in read_jsonl(self.path) 
+                              if e["at"].startswith(month) and (e.get("step") == "prove") == proofs)
 
     def reserve(self, worst_case):
         if self.this_run + worst_case > self.per_run:
@@ -82,6 +83,14 @@ def cost_of(model, usage):
     tokens = (usage.input_tokens, usage.output_tokens,
               usage.cache_creation_input_tokens or 0, usage.cache_read_input_tokens or 0)
     return sum(n * p for n, p in zip(tokens, price)) / 1_000_000 + searches * SEARCH_PRICE
+
+
+def day_ledger(path, config):
+    return Ledger(path, config["max_per_run"], config["max_per_month"] - config["max_proofs_per_month"])
+
+
+def proof_ledger(path, config):
+    return Ledger(path, config["max_per_proof_session"], config["max_proofs_per_month"], proofs=True)
 
 
 def connect(config, ledger):
