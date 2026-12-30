@@ -1,0 +1,173 @@
+import json
+from datetime import date, datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+import pytest
+
+from ramanujan import issues, world
+from ramanujan.llm import BudgetExceeded, Claude, Ledger, NoUsableAnswer, read_jsonl
+from ramanujan.models import Diary
+from ramanujan.pipeline import Day, load_config, load_days
+from ramanujan.rehearsal import Rehearsal
+from ramanujan.site import build
+
+ROOT = Path(__file__).parent.parent
+CONFIG = load_config(ROOT)
+PROBLEM = {"number": 1, "title": "<b>Sums</b>", "url": "https://github.com/x/y/issues/1", "body": "Find one."}
+
+
+def live(tmp_path, count=1, claude=None, problem=PROBLEM):
+    for i in range(count):
+        record = Day(ROOT, tmp_path, CONFIG, claude or Rehearsal(i), problem, seed=i).run()
+    return record
+
+
+def test_a_full_day_is_saved(tmp_path):
+    record = live(tmp_path)
+    assert [c["result"]["verdict"] for c in record["claims"]] == ["survived", "refuted", "inconclusive", "trivial"]
+    folder = tmp_path / "days" / "1912-03-01"
+    assert json.loads((folder / "day.json").read_text()) == record
+    assert "An AI simulation" in (folder / "journal.md").read_text()
+    assert len(read_jsonl(tmp_path / "memory.jsonl")) == 1
+    assert sum(s["activity"] == "slate" for s in record["scenes"]) == 1
+
+
+def test_verdicts_and_memories_carry_over(tmp_path):
+    live(tmp_path)
+    second = Rehearsal(1)
+    record = live(tmp_path, claude=second)
+    assert record["date"] == "1912-03-08"
+    slate = next(p for step, _, p in second.asked if step == "slate")
+    assert "The rope's remainder" in slate and "refuted" in slate and "n = 0" in slate
+    assert "1912-03-01: The rope would not leave me" in slate
+
+
+def test_a_failure_leaves_no_partial_day(tmp_path):
+    class Broken(Rehearsal):
+        def _diary(self, prompt):
+            raise NoUsableAnswer("diary")
+    with pytest.raises(NoUsableAnswer):
+        live(tmp_path, claude=Broken())
+    assert load_days(tmp_path) == [] and not (tmp_path / "memory.jsonl").exists()
+    assert live(tmp_path)["date"] == "1912-03-01"
+
+
+def test_the_clock_stops_at_the_end():
+    assert world.next_date(CONFIG, [{"date": "1919-02-20"}]) == date(1919, 2, 27)
+    assert world.next_date(CONFIG, [{"date": "1919-02-27"}]) is None
+
+
+def test_every_date_has_a_setting():
+    import yaml
+    timeline = yaml.safe_load((ROOT / "world" / "timeline.yaml").read_text())
+    days, seen = [], []
+    while (today := world.next_date(CONFIG, days)):
+        found = world.setting(timeline, today, 7)
+        assert found["places"]
+        seen += found["events"]
+        days.append({"date": today.isoformat()})
+    assert len(days) > 350
+    assert len(seen) == len(timeline["events"])
+
+
+def test_scenes_stay_in_the_right_country():
+    scene = {"place": "trinity_court", "weather": "snow"}
+    assert world.keep_in_world(scene, ["home_madras", "beach"]) == {"place": "home_madras", "weather": "clear"}
+
+
+def test_only_the_owner_can_set_problems():
+    def issue(number, login):
+        return {"number": number, "title": "t", "body": "b", "url": "u", "author": {"login": login}}
+    assert issues.choose_problem([issue(1, "stranger")], "AllAboutEE") is None
+    assert issues.choose_problem([issue(1, "stranger"), issue(5, "AllAboutEE"), issue(3, "allaboutee")],
+                                 "AllAboutEE")["number"] == 3
+
+
+def test_comments_never_notify_people(tmp_path):
+    record = live(tmp_path)
+    record["dream"]["narrative"] = "ask @someone"
+    assert "@someone" not in issues.comment_text(record)
+
+
+# -- spending ----------------------------------------------------------------
+
+def reply(text='{"entry": "a", "motif": "b"}', stop="end_turn"):
+    usage = NS(input_tokens=1000, output_tokens=10_000, cache_creation_input_tokens=0,
+               cache_read_input_tokens=0, server_tool_use=None)
+    return NS(stop_reason=stop, model="claude-opus-5-6", usage=usage, content=[NS(type="text", text=text)])
+
+
+def claude_with(tmp_path, replies, per_run=3.0, per_month=60.0):
+    sent = []
+    def create(**kwargs):
+        sent.append(kwargs)
+        return replies.pop(0)
+    client = NS(beta=NS(messages=NS(create=create)))
+    ledger = Ledger(tmp_path / "costs.jsonl", per_run, per_month, datetime(2027, 1, 5, tzinfo=timezone.utc))
+    return Claude(CONFIG, ledger, client), sent
+
+
+def test_costs_are_recorded(tmp_path):
+    claude, _ = claude_with(tmp_path, [reply()])
+    claude.ask("diary", "s", "p", Diary)
+    assert read_jsonl(tmp_path / "costs.jsonl")[0]["usd"] == pytest.approx(0.204)
+
+
+def test_run_limit_stops_before_the_call(tmp_path):
+    claude, sent = claude_with(tmp_path, [reply() for _ in range(9)], per_run=0.8)
+    with pytest.raises(BudgetExceeded):
+        for _ in range(9):
+            claude.ask("diary", "s", "p", Diary)
+    assert len(sent) == 3 and claude.ledger.this_run < 0.8
+
+
+def test_month_limit_counts_earlier_runs_this_month_only(tmp_path):
+    lines = [{"at": "2026-12-31T00:00:00+00:00", "usd": 500}, {"at": "2027-01-02T00:00:00+00:00", "usd": 59.9}]
+    (tmp_path / "costs.jsonl").write_text("\n".join(map(json.dumps, lines)))
+    claude, sent = claude_with(tmp_path, [reply()])
+    with pytest.raises(BudgetExceeded, match="monthly"):
+        claude.ask("diary", "s", "p", Diary)
+    assert not sent
+
+
+def test_a_bad_answer_is_retried_once_and_still_paid_for(tmp_path):
+    claude, _ = claude_with(tmp_path, [reply(stop="schema_enforcement_failed"), reply()])
+    assert claude.ask("diary", "s", "p", Diary)[0].motif == "b"
+    assert len(read_jsonl(tmp_path / "costs.jsonl")) == 2
+    claude, _ = claude_with(tmp_path, [reply("{"), reply("{")])
+    with pytest.raises(NoUsableAnswer):
+        claude.ask("diary", "s", "p", Diary)
+
+
+# -- the page ----------------------------------------------------------------
+
+def test_page_escapes_text_from_claude(tmp_path):
+    live(tmp_path)
+    path = tmp_path / "days/1912-03-01/day.json"
+    nasty = "</script><script>alert(1)</script>"
+    path.write_text(path.read_text().replace("Every fifth lamp has gone out.", nasty)
+                    .replace("Lamps in fives", nasty).replace("The rope uncoils", nasty))
+    build(ROOT, tmp_path, CONFIG, tmp_path / "out")
+    for page in (tmp_path / "out").rglob("*.html"):
+        assert "<script>alert" not in page.read_text() and "<b>Sums" not in page.read_text()
+
+
+def test_page_builds_with_no_days(tmp_path):
+    build(ROOT, tmp_path, CONFIG, tmp_path / "out")
+    assert "He has not dreamed yet" in (tmp_path / "out/index.html").read_text()
+
+
+def test_donate_panel(tmp_path):
+    def front(url):
+        build(ROOT, tmp_path, CONFIG | {"kofi_url": url}, tmp_path / "out")
+        return (tmp_path / "out/index.html").read_text()
+    assert "Fund his next day" not in front("")
+    assert "Fund his next day" not in front("https://example.com/ko-fi.com/")
+    assert "$0.00" in front("https://ko-fi.com/me")
+    live(tmp_path)
+    (tmp_path / "costs.jsonl").write_text('{"at": "2027-01-01", "usd": 1.5}\n')
+    (tmp_path / "funding.yaml").write_text("raised_usd: 10\nupdated: 2027-01-02\n")
+    page = front("https://ko-fi.com/me")
+    assert 'href="https://ko-fi.com/me"' in page
+    assert "<dd>$1.50</dd>" in page and "<dd>6</dd>" in page and "2027-01-02" in page

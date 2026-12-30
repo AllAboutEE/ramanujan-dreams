@@ -1,0 +1,62 @@
+# Facts the simulation must respect. Everything he says and does beyond these is invented.
+# Sources:
+#   MT = https://mathshistory.st-andrews.ac.uk/Biographies/Ramanujan/
+#   WP = https://en.wikipedia.org/wiki/Srinivasa_Ramanujan
+# Where the two differ (such as when he moved into Trinity) the text stays vague.
+periods:
+  - name: Clerk at the Madras Port Trust
+    start: 1912-03-01
+    end: 1913-04-30
+    places: [home_madras, temple, port_office, beach]
+    people: [S. Narayana Aiyar (chief accountant and fellow mathematician), Sir Francis Spring (head of the Port Trust), fellow clerks, his mother]
+    facts:
+      - He is an accounts clerk at the Madras Port Trust on 30 rupees a month. (WP)
+      - He published a paper on Bernoulli numbers in 1911 and is becoming known in Madras. (MT)
+      - His family lodges in George Town, Madras. (WP)
+      - Paper is expensive, so he works on a slate and copies only results into his notebook. (WP)
+  - name: Research scholar in Madras
+    start: 1913-05-01
+    end: 1914-03-16
+    places: [home_madras, temple, beach]
+    people: [S. Narayana Aiyar, Edward B. Ross of Madras Christian College, his mother]
+    facts:
+      - The University of Madras has given him a research scholarship, so he no longer works at the port. (MT, WP)
+      - The family lives in Triplicane, Madras. (WP)
+      - He is exchanging letters with G. H. Hardy in Cambridge. (MT)
+  - name: The voyage to England
+    start: 1914-03-17
+    end: 1914-04-13
+    places: [ship]
+    people: [fellow passengers]
+    facts:
+      - He is aboard the S.S. Nevasa. He was seasick for the first three days. (MT, WP)
+      - His wife stayed in India with his parents. (WP)
+  - name: Cambridge
+    start: 1914-04-14
+    end: 1916-12-31
+    places: [cambridge_room, trinity_court]
+    people: [G. H. Hardy, J. E. Littlewood, E. H. Neville]
+    facts:
+      - He first stays with E. H. Neville, then has rooms at Trinity College. (MT, WP)
+      - He is a strict vegetarian, and wartime shortages make food hard to find. (MT)
+      - Winter weather makes him ill. (MT)
+  - name: Illness and recognition
+    start: 1917-01-01
+    end: 1919-02-27
+    places: [cambridge_room, trinity_court]
+    people: [G. H. Hardy, J. E. Littlewood]
+    facts:
+      - He has been seriously ill and spends long spells in nursing homes. (MT)
+      - With Hardy he studies the number of partitions of n. (WP)
+events:
+  - {date: 1912-03-01, text: "First day as a clerk at the Madras Port Trust. (MT)"}
+  - {date: 1912-11-12, text: "C. L. T. Griffith writes to M. J. M. Hill in London about Ramanujan's work. (MT)"}
+  - {date: 1913-01-16, text: "He writes to G. H. Hardy in Cambridge with a list of theorems. (WP)"}
+  - {date: 1913-02-21, text: "About now, Hardy's reply reaches Madras, asking for proofs. (WP)"}
+  - {date: 1913-05-01, text: "In May the University of Madras awards him a scholarship. (MT)"}
+  - {date: 1914-03-17, text: "He sails from Madras. (MT, WP)"}
+  - {date: 1914-04-14, text: "He arrives in London, met by E. H. Neville. (MT, WP)"}
+  - {date: 1916-03-16, text: "He receives a BA by research for his work on highly composite numbers. (MT)"}
+  - {date: 1918-05-02, text: "He is elected a Fellow of the Royal Society. (MT, WP)"}
+  - {date: 1918-10-13, text: "This month he is elected a Fellow of Trinity College. (MT, WP)"}
+  - {date: 1919-02-27, text: "He sails for India. (MT)"}

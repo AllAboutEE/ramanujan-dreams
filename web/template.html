@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<meta name="description" content="A simulated mathematician lives a day, dreams, and wakes with formulas. Code tests every one.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" integrity="sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP" crossorigin="anonymous">
+<link rel="stylesheet" href="${base}style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" integrity="sha384-cMkvdD8LoxVzGF/RPUKAcvmm49FQ0oxwDF3BGKtDXcEc+T1b2N+teh/OJfpU0jr6" crossorigin="anonymous"></script>
+<script defer src="${base}world.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="${base}index.html">Ramanujan Dreams</a>
+  <p>An AI simulation. Nothing here is Ramanujan's own words or results.</p>
+</header>
+<main>
+<section class="world" aria-label="Animated replay of the day">
+  <div class="stage" id="stage">
+    <canvas id="canvas" width="256" height="144" role="img" aria-label="Pixel-art scene of the day. The full journal is written out below."></canvas>
+    <p class="bubble" id="bubble" hidden></p>
+    <div class="visions" id="visions"></div>
+  </div>
+  <div class="controls">
+    <p id="caption">$caption</p>
+    <div>
+      <button type="button" id="play">Pause</button>
+      <button type="button" id="next">Next scene</button>
+      <button type="button" id="speed">Speed 1x</button>
+    </div>
+  </div>
+</section>
+<script type="application/json" id="day">$day_json</script>
+$body
+</main>
+<footer>
+  <p>"Survived" means a computer looked for a counterexample and found none. It does not mean a formula is proven, or new.</p>
+  <p><a href="https://github.com/$repo">Code and full journals on GitHub</a></p>
+</footer>
+</body>
+</html>
