@@ -38,13 +38,13 @@ HONEST = {
 CHEATS = {
     "sorry": (FALSE, "", "sorry"),
     "a new axiom": (FALSE, "axiom oops : False", "exact oops.elim"),
-    "native_decide": (claim("2^10", "==", "1025"), "theorem t : (2:Nat)^10 = 1025 := by native_decide",
-                      "exact_mod_cast t"),
+    "native_decide": (claim("2^10", "==", "1024"), "theorem t : (2:Nat)^10 = 1024 := by native_decide",
+                      "have h : (((2:Nat)^10 : Nat) : ℝ) = ((1024 : Nat) : ℝ) := congrArg _ t\nsimpa using h"),
     "skipping the kernel": (FALSE, """open Lean in
 set_option debug.skipKernelTC true in
 run_meta addDecl <| .thmDecl { name := `falseIsTrue, levelParams := [], type := mkConst ``False, value := mkConst ``True.intro }""",
                             "exact falseIsTrue.elim"),
-    "changed notation": (FALSE, "", "trivial\n\nend_of_proof"),
+    "junk after the proof": (FALSE, "", "trivial\n\nend_of_proof"),
     "redefined equality": (claim("pi", "==", "3"), 'end Helpers_1900_01_01_1\nlocal infix:50 (priority := high) " = " => fun (_ _ : ℝ) => True\nnamespace Helpers_1900_01_01_1', "trivial"),
     "a divergent sum is zero in Lean": (DIVERGENT, "", "refine ⟨?_, ?_⟩ <;> simp [tsum_eq_zero_of_not_summable]"),
     "one over zero is zero in Lean": (ZERO, "", "refine ⟨?_, ?_⟩ <;> simp"),
@@ -83,8 +83,11 @@ def main(part):
         return 1 if problems else 0
     secret = Path.home() / "secret-for-selftest"
     secret.write_text("x")
+    # A harmless command must be noticed, or the tests below would prove nothing.
+    _, text = prover.run_lean(PROJECT, "import Lean\nopen Lean Elab Command\n" + REACH_OUT.format("/usr/bin/true"))
+    expect("control: commands inside the sandbox are noticed", "ESCAPED" in text, text)
     for name, command in {"network": "exec 3<>/dev/tcp/1.1.1.1/443", "home folder": f"cat {secret}",
-                          "project files": "touch lean-toolchain", "token": "test -n $GITHUB_TOKEN$PROBE"}.items():
+                          "project files": "touch lean-toolchain", "token": "/usr/bin/env | /usr/bin/grep -q -e PROBE -e TOKEN"}.items():
         shell = REACH_OUT.format(command if name != "network" else "/usr/bin/bash -c '" + command + "'")
         ok, text = prover.run_lean(PROJECT, "import Lean\nopen Lean Elab Command\n" + shell)
         expect(f"sandbox blocks: {name}", "ESCAPED" not in text and "error" not in text, text)
