@@ -1,8 +1,12 @@
 """The only module that calls Claude. It also counts every dollar."""
 
 import json
+import os
+import subprocess
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import anthropic
 from pydantic import ValidationError
@@ -11,6 +15,7 @@ from pydantic import ValidationError
 PRICES = {
     "claude-opus-5-6": (4.00, 20.00, 5.00, 0.20),
     "claude-opus-5-5": (4.00, 20.00, 5.00, 0.20),
+    "claude-opus-5.6": (4.00, 20.00, 5.00, 0.20),
 }
 FALLBACK_PRICE = (10.00, 50.00, 12.50, 1.00)  # used for any other model, on the high side
 SEARCH_PRICE = 0.01
@@ -44,6 +49,9 @@ class Ledger:
             raise BudgetExceeded(f"monthly limit of ${self.per_month:.2f} reached "
                                  f"(${self.this_month:.2f} spent)")
 
+    def remaining(self):
+        return min(self.per_run - self.this_run, self.per_month - self.this_month)
+
     def record(self, step, model, usd, usage):
         self.this_run += usd
         self.this_month += usd
@@ -70,9 +78,121 @@ def cost_of(model, usage):
     return sum(n * p for n, p in zip(tokens, price)) / 1_000_000 + searches * SEARCH_PRICE
 
 
+def connect(config, ledger):
+    return {"copilot": Copilot, "anthropic": Claude}[config["provider"]](config, ledger)
+
+
+def worst_case(model, text_length, search):
+    """The most one call could plausibly cost, in dollars."""
+    price = PRICES.get(model, FALLBACK_PRICE)
+    tokens_in = text_length / 2 + 5000 + (60_000 if search else 0)
+    searches = MAX_SEARCHES * SEARCH_PRICE if search else 0
+    return (tokens_in * price[0] + MAX_TOKENS * price[1]) / 1_000_000 + searches
+
+
+class Copilot:
+    """Runs Claude through GitHub Copilot's command-line tool.
+
+    Copilot is built to work on code, so it is given an empty folder and no
+    tools, apart from web search for the literature step.
+    """
+
+    TIME_LIMIT = 900
+    CREDIT = 0.01
+    SMALLEST_CAP = 30  # credits; Copilot does not accept less
+
+    def __init__(self, config, ledger, run=subprocess.run):
+        self.config, self.ledger, self.run = config, ledger, run
+        self.model = config["models"]["copilot"]
+
+    def ask(self, step, system, prompt, shape, search=False):
+        schema = json.dumps(anthropic.transform_schema(shape))
+        text = (f"This is a writing and mathematics task, not a coding task.\n\n{system}\n\n---\n\n{prompt}"
+                f"\n\n---\n\nReply with one JSON object and nothing else: no introduction and no code "
+                f"fence. It must match this JSON schema exactly:\n{schema}")
+        for _ in range(2):
+            answer, evidence = self._call(step, text, search)
+            try:
+                return shape.model_validate_json(_only_json(answer)), evidence
+            except ValidationError:
+                continue
+        raise NoUsableAnswer(f"{step}: answer had the wrong shape")
+
+    def _call(self, step, text, search):
+        reserve = worst_case(self.model, len(text), search)
+        self.ledger.reserve(reserve)
+        cap = max(self.SMALLEST_CAP, int(self.ledger.remaining() / self.CREDIT))
+        with tempfile.TemporaryDirectory() as folder:
+            empty, usage_file = Path(folder, "empty"), Path(folder, "usage.json")
+            empty.mkdir()
+            command = [
+                "copilot", "-p", text, "--model", self.model,
+                "--reasoning-effort", self.config["effort"][step],
+                "--max-ai-credits", str(cap), "--usage-output-file", str(usage_file),
+                "--output-format", "json", "--no-custom-instructions", "--no-ask-user",
+                "--no-auto-update", "--no-color", "--sync-session=off",
+                *(["--available-tools=web_search", "--allow-tool=github-mcp-server(web_search)"]
+                  if search else ["--available-tools=", "--disable-builtin-mcps"]),
+            ]
+            keep = ("PATH", "HOME", "USER", "COPILOT_GITHUB_TOKEN")
+            environment = {k: os.environ[k] for k in keep if k in os.environ}
+            environment["COPILOT_HOME"] = str(Path(folder, "home"))
+            events, problem = [], ""
+            try:
+                done = self.run(command, cwd=empty, env=environment, capture_output=True, text=True,
+                                timeout=self.TIME_LIMIT)
+                events = _events(done.stdout)
+                if done.returncode != 0:
+                    problem = next((e["data"].get("message", "") for e in events
+                                    if e["type"] == "session.error"), "") or done.stderr.strip()[-300:]
+                    problem = problem or f"exit code {done.returncode}"
+            except subprocess.TimeoutExpired:
+                problem = f"took longer than {self.TIME_LIMIT} seconds"
+            self._record(step, usage_file, reserve)
+        if problem:
+            raise NoUsableAnswer(f"{step}: Copilot failed: {problem}")
+        messages = [e["data"]["content"] for e in events
+                    if e["type"] == "assistant.message" and e["data"].get("content")]
+        evidence = [SimpleNamespace(type="search", content=json.dumps(e["data"].get("result")))
+                    for e in events if e["type"] == "tool.execution_complete"]
+        return (messages[-1] if messages else ""), evidence
+
+    def _record(self, step, usage_file, reserve):
+        try:
+            usage = json.loads(usage_file.read_text())
+            dollars = usage["totalNanoAiu"] / 1e9 * self.CREDIT
+            used = [m["usage"] for m in usage["modelMetrics"].values()]
+            tokens = SimpleNamespace(input_tokens=sum(u["inputTokens"] for u in used),
+                                     output_tokens=sum(u["outputTokens"] for u in used))
+        except (OSError, ValueError, KeyError):
+            # No usage report. Assume the worst so the limits still hold.
+            dollars, tokens = reserve, SimpleNamespace(input_tokens=0, output_tokens=0)
+        self.ledger.record(step, self.model, dollars, tokens)
+
+
+def _events(text):
+    events = []
+    for line in text.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and "type" in event and isinstance(event.get("data"), dict):
+            events.append(event)
+    return events
+
+
+def _only_json(text):
+    """Drop anything around the JSON object, such as a code fence."""
+    return text[text.find("{"): text.rfind("}") + 1]
+
+
 class Claude:
+    """Runs Claude through the Anthropic API."""
+
     def __init__(self, config, ledger, client=None):
         self.config, self.ledger = config, ledger
+        self.model = config["models"]["anthropic"]
         self.client = client or anthropic.Anthropic()
 
     def ask(self, step, system, prompt, shape, search=False):
@@ -99,9 +219,10 @@ class Claude:
             extra["tools"] = [{"type": "web_search_20260318", "name": "web_search",
                                "max_uses": MAX_SEARCHES}]
         for _ in range(4):
-            self.ledger.reserve(self._worst_case(system, messages, search))
+            size = len(system) + sum(len(str(m["content"])) for m in messages)
+            self.ledger.reserve(worst_case(self.model, size, search))
             response = self.client.beta.messages.create(
-                model=self.config["model"],
+                model=self.model,
                 max_tokens=MAX_TOKENS,
                 system=system,
                 messages=messages,
@@ -121,10 +242,3 @@ class Claude:
             # A long search paused. Send the turn back unchanged so it can go on.
             messages = [*messages, {"role": "assistant", "content": response.content}]
         return response
-
-    def _worst_case(self, system, messages, search):
-        price = PRICES.get(self.config["model"], FALLBACK_PRICE)
-        size = len(system) + sum(len(str(m["content"])) for m in messages)
-        tokens_in = size / 2 + 3000 + (60_000 if search else 0)
-        searches = MAX_SEARCHES * SEARCH_PRICE if search else 0
-        return (tokens_in * price[0] + MAX_TOKENS * price[1]) / 1_000_000 + searches

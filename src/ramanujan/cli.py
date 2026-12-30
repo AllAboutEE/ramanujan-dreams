@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from . import issues
-from .llm import BudgetExceeded, Claude, Ledger, NoUsableAnswer
+from .llm import BudgetExceeded, Ledger, NoUsableAnswer, connect
 from .pipeline import Day, load_config, load_days
 from .rehearsal import Rehearsal
 from .site import build
@@ -55,7 +55,7 @@ def _run(config, data, args):
     problem = json.loads(saved.read_text()) if saved.exists() else None
     ledger = Ledger(data / "costs.jsonl", config["max_per_run"], config["max_per_month"])
     for _ in range(args.days):
-        claude = Rehearsal(len(load_days(data))) if args.dry_run else Claude(config, ledger)
+        claude = Rehearsal(len(load_days(data))) if args.dry_run else connect(config, ledger)
         try:
             record = Day(ROOT, data, config, claude, problem).run()
         except (BudgetExceeded, NoUsableAnswer) as error:

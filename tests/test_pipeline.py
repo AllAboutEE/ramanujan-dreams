@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from ramanujan import issues, world
-from ramanujan.llm import BudgetExceeded, Claude, Ledger, NoUsableAnswer, read_jsonl
+from ramanujan.llm import BudgetExceeded, Claude, Copilot, Ledger, NoUsableAnswer, read_jsonl
 from ramanujan.models import Diary
 from ramanujan.pipeline import Day, load_config, load_days
 from ramanujan.rehearsal import Rehearsal
@@ -138,6 +138,50 @@ def test_a_bad_answer_is_retried_once_and_still_paid_for(tmp_path):
     claude, _ = claude_with(tmp_path, [reply("{"), reply("{")])
     with pytest.raises(NoUsableAnswer):
         claude.ask("diary", "s", "p", Diary)
+
+
+def copilot_with(tmp_path, outcomes, per_run=3.0):
+    sent = []
+    def run(command, **kwargs):
+        sent.append((command, kwargs))
+        text, code, credits = outcomes.pop(0)
+        if credits is not None:
+            Path(command[command.index("--usage-output-file") + 1]).write_text(json.dumps(
+                {"totalNanoAiu": credits * 1e9,
+                 "modelMetrics": {"m": {"usage": {"inputTokens": 5, "outputTokens": 7}}}}))
+        kind = "assistant.message" if code == 0 else "session.error"
+        lines = [{"type": "tool.execution_complete", "data": {"result": {"content": "https://found.example/a"}}},
+                 {"type": kind, "data": {"content": text, "message": text}}]
+        return NS(returncode=code, stdout="noise\n" + "\n".join(map(json.dumps, lines)), stderr="")
+    ledger = Ledger(tmp_path / "costs.jsonl", per_run, 60, datetime(2027, 1, 5, tzinfo=timezone.utc))
+    return Copilot(CONFIG, ledger, run), sent
+
+
+def test_copilot_answers_and_costs(tmp_path, monkeypatch):
+    monkeypatch.setenv("GH_TOKEN", "private")
+    good = '```json\n{"entry": "a", "motif": "b"}\n```'
+    claude, sent = copilot_with(tmp_path, [("not json", 0, 4), (good, 0, 6)])
+    answer, evidence = claude.ask("diary", "s", "p", Diary)
+    assert answer.motif == "b" and "https://found.example/a" in str(evidence)
+    assert sum(e["usd"] for e in read_jsonl(tmp_path / "costs.jsonl")) == pytest.approx(0.10)
+    command, options = sent[0]
+    assert "--available-tools=" in command and "--disable-builtin-mcps" in command
+    assert command[command.index("--max-ai-credits") + 1] == "300"
+    assert "GH_TOKEN" not in options["env"]
+
+
+def test_copilot_failure_without_a_usage_report_counts_as_the_worst_case(tmp_path):
+    claude, _ = copilot_with(tmp_path, [("model is not available", 1, None)])
+    with pytest.raises(NoUsableAnswer, match="not available"):
+        claude.ask("diary", "s", "p", Diary)
+    assert claude.ledger.this_run > 0.3
+
+
+def test_copilot_respects_the_run_limit(tmp_path):
+    claude, sent = copilot_with(tmp_path, [], per_run=0.2)
+    with pytest.raises(BudgetExceeded):
+        claude.ask("diary", "s", "p", Diary)
+    assert not sent
 
 
 # -- the page ----------------------------------------------------------------

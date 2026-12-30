@@ -37,4 +37,10 @@ Rehearsal days are kept in `.work/` and are never published.
 
 ## Setup for real runs
 
-Add an Anthropic API key as the repository secret `ANTHROPIC_API_KEY`, and set Pages to deploy from GitHub Actions. Usage is billed to that key.
+Claude runs through a GitHub Copilot plan that includes Claude Opus 5.6.
+
+1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with only the "Copilot Requests" permission.
+2. Save it as the repository secret `COPILOT_GITHUB_TOKEN`.
+3. Set Pages to deploy from GitHub Actions.
+
+To use an Anthropic API key instead, set `provider: anthropic` in `config.yaml`, and in `daily.yml` pass the secret `ANTHROPIC_API_KEY` to the "Live, dream and test" step.
