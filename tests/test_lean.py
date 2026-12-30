@@ -120,3 +120,12 @@ def test_unexpected_solution_files_are_skipped(tmp_path):
         (tmp_path / f"{name}.json").write_text(good)
     found = prover.read_solutions(tmp_path, {"1912-03-01-1": {}})
     assert list(found) == ["1912-03-01-1"] and found["1912-03-01-1"]["stones"] == ["P_1912_03_01_1"]
+
+
+def test_answers_are_found_among_other_text():
+    from ramanujan.llm import _find_answer
+    good = json.dumps({"plan": "p", "lemmas": "a {b} \\frac{1}{2}", "proof": "simp", "look_up": []})
+    for text in (good, f"```json\n{good}\n```", f"The set {{1, 2}} and \\frac{{1}}{{2}}.\n{good}\nDone }}",
+                 f'{{"plan": "draft"}} then {good}', good.replace("\\n", "\n")):
+        assert _find_answer(text, ProofAttempt).proof == "simp"
+    assert _find_answer("no answer {", ProofAttempt) is None

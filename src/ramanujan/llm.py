@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -97,12 +98,12 @@ def connect(config, ledger):
     return {"copilot": Copilot, "anthropic": Claude}[config["provider"]](config, ledger)
 
 
-def worst_case(model, text_length, search):
+def worst_case(model, text_length, search, longest=MAX_TOKENS):
     """The most one call could plausibly cost, in dollars."""
     price = PRICES.get(model, FALLBACK_PRICE)
     tokens_in = text_length / 2 + 5000 + (60_000 if search else 0)
     searches = MAX_SEARCHES * SEARCH_PRICE if search else 0
-    return (tokens_in * price[0] + MAX_TOKENS * price[1]) / 1_000_000 + searches
+    return (tokens_in * price[0] + longest * price[1]) / 1_000_000 + searches
 
 
 class Copilot:
@@ -114,6 +115,7 @@ class Copilot:
 
     TIME_LIMIT = 900
     CREDIT = 0.01
+    LONGEST_ANSWER = 45_000  # tokens; the longest seen so far was about 41,000
     BLOCK_NOTICE = "the response was blocked by content filtering"
     SMALLEST_CAP = 30  # credits; Copilot does not accept less
 
@@ -135,14 +137,21 @@ class Copilot:
                     raise NoUsableAnswer(f"{step}: blocked by a safety filter twice") from None
                 model = self.config["copilot_backup"]
                 continue
-            try:
-                return shape.model_validate_json(_only_json(answer)), evidence
-            except ValidationError:
-                continue
+            found = _find_answer(answer, shape)
+            if found is not None:
+                return found, evidence
+            self._keep_unreadable(step, answer)
         raise NoUsableAnswer(f"{step}: answer had the wrong shape")
 
+    def _keep_unreadable(self, step, answer):
+        """Saved outside the published data, to help find out what went wrong."""
+        folder = Path(".work/unreadable")
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{step}-{time.time_ns()}.txt").write_text(answer)
+
     def _call(self, step, model, text, search):
-        reserve = worst_case(model, len(text), search)
+        # Copilot does not limit the length of an answer, and hard maths can run long.
+        reserve = worst_case(model, len(text), search, self.LONGEST_ANSWER)
         self.ledger.reserve(reserve)
         cap = max(self.SMALLEST_CAP, int(self.ledger.remaining() / self.CREDIT))
         with tempfile.TemporaryDirectory() as folder:
@@ -207,9 +216,17 @@ def _events(text):
     return events
 
 
-def _only_json(text):
-    """Drop anything around the JSON object, such as a code fence."""
-    return text[text.find("{"): text.rfind("}") + 1]
+def _find_answer(text, shape):
+    """The last JSON object of the right shape, ignoring any text or braces around it."""
+    decoder, start, found = json.JSONDecoder(strict=False), 0, None
+    while (start := text.find("{", start)) != -1:
+        try:
+            value, end = decoder.raw_decode(text, start)
+            found = shape.model_validate(value)
+            start = end
+        except ValueError:  # includes pydantic's ValidationError
+            start += 1
+    return found
 
 
 class Claude:
