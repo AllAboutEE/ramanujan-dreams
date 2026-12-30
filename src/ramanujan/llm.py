@@ -14,8 +14,10 @@ from pydantic import ValidationError
 # US dollars per million tokens: input, output, cache write, cache read.
 PRICES = {
     "claude-opus-5-6": (4.00, 20.00, 5.00, 0.20),
+    "claude-opus-5.5": (4.00, 20.00, 5.00, 0.20),
     "claude-opus-5-5": (4.00, 20.00, 5.00, 0.20),
     "claude-opus-5.6": (4.00, 20.00, 5.00, 0.20),
+    "claude-opus-5.5": (4.00, 20.00, 5.00, 0.20),
 }
 FALLBACK_PRICE = (10.00, 50.00, 12.50, 1.00)  # used for any other model, on the high side
 SEARCH_PRICE = 0.01

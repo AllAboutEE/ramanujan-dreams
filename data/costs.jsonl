@@ -5,3 +5,10 @@
 {"at": "2026-12-30T23:25:30+00:00", "step": "dream", "model": "claude-opus-5.6", "input_tokens": 4778, "output_tokens": 2674, "usd": 0.06902}
 {"at": "2026-12-30T23:25:30+00:00", "step": "waking", "model": "claude-opus-5.6", "input_tokens": 7248, "output_tokens": 0, "usd": 0.02789}
 {"at": "2026-12-30T23:25:30+00:00", "step": "waking", "model": "claude-opus-5.6", "input_tokens": 7251, "output_tokens": 941, "usd": 0.04672}
+{"at": "2026-12-30T23:32:07+00:00", "step": "plan", "model": "claude-opus-5.6", "input_tokens": 5300, "output_tokens": 494, "usd": 0.02803}
+{"at": "2026-12-30T23:32:07+00:00", "step": "scene", "model": "claude-opus-5.6", "input_tokens": 5231, "output_tokens": 1337, "usd": 0.04454}
+{"at": "2026-12-30T23:32:07+00:00", "step": "scene", "model": "claude-opus-5.6", "input_tokens": 5609, "output_tokens": 966, "usd": 0.03901}
+{"at": "2026-12-30T23:32:07+00:00", "step": "slate", "model": "claude-opus-5.6", "input_tokens": 6060, "output_tokens": 3054, "usd": 0.08303}
+{"at": "2026-12-30T23:32:07+00:00", "step": "dream", "model": "claude-opus-5.6", "input_tokens": 4782, "output_tokens": 6313, "usd": 0.14182}
+{"at": "2026-12-30T23:32:07+00:00", "step": "waking", "model": "claude-opus-5.6", "input_tokens": 7357, "output_tokens": 1353, "usd": 0.05549}
+{"at": "2026-12-30T23:32:07+00:00", "step": "waking", "model": "claude-opus-4.8", "input_tokens": 0, "output_tokens": 0, "usd": 0.0}
