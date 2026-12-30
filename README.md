@@ -4,7 +4,7 @@
 
 A simulated mathematician lives one day, dreams, and wakes with formulas. Ordinary code then tests every formula.
 
-**This is an AI simulation.** The journals, dreams and formulas are written by a language model playing a character inspired by Srinivasa Ramanujan. They are not his words or results. "Survived" means a computer found no counterexample. It does not mean a formula is proven, or new.
+**This is an AI simulation.** The journals, dreams and formulas are written by a language model playing a character inspired by Srinivasa Ramanujan. They are not his words or results. "Survived" means a computer found no counterexample. "Proven" means the [Lean](https://lean-lang.org) proof checker accepted a complete proof. Neither means a formula is new.
 
 ## How it works
 
@@ -15,16 +15,29 @@ A simulated mathematician lives one day, dreams, and wakes with formulas. Ordina
 5. [`checker.py`](src/ramanujan/checker.py) tests each one numerically. A web search then looks for survivors in the literature.
 6. The results come back to him the next day.
 
+## How formulas get proven
+
+A separate proof session takes up to three surviving formulas. It is started by hand for now.
+
+1. [`lean.py`](src/ramanujan/lean.py), which is ordinary code, turns the tested formula into a Lean statement. Claude never writes the statement.
+2. Claude writes a proof, Lean reports errors, and Claude tries again until it works or the budget runs out.
+3. A clean machine with no credentials checks the result with Lean's `lake comparator`. Only that check can mark a formula as proven.
+4. The result reaches him in the story, through a colleague in Madras or through G. H. Hardy.
+
+Most formulas will stay unproven. That does not mean they are false.
+
 ## Where to see the results
 
 - **[The web page](https://allaboutee.github.io/ramanujan-dreams/)** replays his latest day in pixel art and lists every formula with its verdict.
 - **[The problem issues](https://github.com/AllAboutEE/ramanujan-dreams/issues?q=label%3Aproblem)** get a comment after each night spent on them.
+- **[The proofs](lean/Proved)** are saved as Lean files.
 - **[The full journals](data/days)** are saved here, one folder per simulated day.
 
 ## Everyday use
 
 - **Give him a problem:** open an issue with the `problem` label. Close it when you want him to move on.
 - **Run a day now:** Actions, "Simulate a day", Run workflow.
+- **Try to prove formulas now:** Actions, "Try to prove formulas", Run workflow. Tick the pilot box to measure it on known results instead.
 - **Change his character:** edit the files in `prompts/`.
 - **Change spending limits, model or dates:** edit `config.yaml`.
 - **Update donations:** edit `data/funding.yaml`.
