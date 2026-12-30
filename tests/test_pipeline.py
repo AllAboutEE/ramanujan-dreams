@@ -177,6 +177,17 @@ def test_copilot_failure_without_a_usage_report_counts_as_the_worst_case(tmp_pat
     assert claude.ledger.this_run > 0.3
 
 
+def test_a_blocked_reply_goes_once_to_the_backup_model(tmp_path):
+    blocked = ("The model returned no content because the response was blocked by content filtering.", 0, 5)
+    claude, sent = copilot_with(tmp_path, [blocked, ('{"entry": "a", "motif": "b"}', 0, 5)])
+    assert claude.ask("diary", "s", "p", Diary)[0].motif == "b"
+    assert [c[c.index("--model") + 1] for c, _ in sent] == ["claude-opus-5.6", "claude-opus-4.8"]
+    claude, sent = copilot_with(tmp_path, [blocked, blocked])
+    with pytest.raises(NoUsableAnswer, match="safety filter"):
+        claude.ask("diary", "s", "p", Diary)
+    assert len(sent) == 2
+
+
 def test_copilot_respects_the_run_limit(tmp_path):
     claude, sent = copilot_with(tmp_path, [], per_run=0.2)
     with pytest.raises(BudgetExceeded):

@@ -27,6 +27,10 @@ class BudgetExceeded(RuntimeError):
     """The next call might not fit within a spending limit."""
 
 
+class Blocked(RuntimeError):
+    """A safety filter withheld the reply."""
+
+
 class NoUsableAnswer(RuntimeError):
     """Claude did not return a complete answer in the right shape."""
 
@@ -99,6 +103,7 @@ class Copilot:
 
     TIME_LIMIT = 900
     CREDIT = 0.01
+    BLOCK_NOTICE = "the response was blocked by content filtering"
     SMALLEST_CAP = 30  # credits; Copilot does not accept less
 
     def __init__(self, config, ledger, run=subprocess.run):
@@ -110,23 +115,30 @@ class Copilot:
         text = (f"This is a writing and mathematics task, not a coding task.\n\n{system}\n\n---\n\n{prompt}"
                 f"\n\n---\n\nReply with one JSON object and nothing else: no introduction and no code "
                 f"fence. It must match this JSON schema exactly:\n{schema}")
-        for _ in range(2):
-            answer, evidence = self._call(step, text, search)
+        model = self.model
+        for _ in range(3):
+            try:
+                answer, evidence = self._call(step, model, text, search)
+            except Blocked:
+                if model != self.model:
+                    raise NoUsableAnswer(f"{step}: blocked by a safety filter twice") from None
+                model = self.config["copilot_backup"]
+                continue
             try:
                 return shape.model_validate_json(_only_json(answer)), evidence
             except ValidationError:
                 continue
         raise NoUsableAnswer(f"{step}: answer had the wrong shape")
 
-    def _call(self, step, text, search):
-        reserve = worst_case(self.model, len(text), search)
+    def _call(self, step, model, text, search):
+        reserve = worst_case(model, len(text), search)
         self.ledger.reserve(reserve)
         cap = max(self.SMALLEST_CAP, int(self.ledger.remaining() / self.CREDIT))
         with tempfile.TemporaryDirectory() as folder:
             empty, usage_file = Path(folder, "empty"), Path(folder, "usage.json")
             empty.mkdir()
             command = [
-                "copilot", "-p", text, "--model", self.model,
+                "copilot", "-p", text, "--model", model,
                 "--reasoning-effort", self.config["effort"][step],
                 "--max-ai-credits", str(cap), "--usage-output-file", str(usage_file),
                 "--output-format", "json", "--no-custom-instructions", "--no-ask-user",
@@ -148,16 +160,18 @@ class Copilot:
                     problem = problem or f"exit code {done.returncode}"
             except subprocess.TimeoutExpired:
                 problem = f"took longer than {self.TIME_LIMIT} seconds"
-            self._record(step, usage_file, reserve)
+            self._record(step, model, usage_file, reserve)
         if problem:
             raise NoUsableAnswer(f"{step}: Copilot failed: {problem}")
         messages = [e["data"]["content"] for e in events
                     if e["type"] == "assistant.message" and e["data"].get("content")]
+        if messages and self.BLOCK_NOTICE in messages[-1]:
+            raise Blocked
         evidence = [SimpleNamespace(type="search", content=json.dumps(e["data"].get("result")))
                     for e in events if e["type"] == "tool.execution_complete"]
         return (messages[-1] if messages else ""), evidence
 
-    def _record(self, step, usage_file, reserve):
+    def _record(self, step, model, usage_file, reserve):
         try:
             usage = json.loads(usage_file.read_text())
             dollars = usage["totalNanoAiu"] / 1e9 * self.CREDIT
@@ -167,7 +181,7 @@ class Copilot:
         except (OSError, ValueError, KeyError):
             # No usage report. Assume the worst so the limits still hold.
             dollars, tokens = reserve, SimpleNamespace(input_tokens=0, output_tokens=0)
-        self.ledger.record(step, self.model, dollars, tokens)
+        self.ledger.record(step, model, dollars, tokens)
 
 
 def _events(text):

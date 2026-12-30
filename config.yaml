@@ -6,6 +6,8 @@ repo: AllAboutEE/ramanujan-dreams
 # "anthropic" uses an Anthropic API key. Each spells the model name its own way.
 provider: copilot
 models: {copilot: claude-opus-5.6, anthropic: claude-opus-5-6}
+# Safety filters sometimes block harmless maths by mistake. Copilot then asks this model once.
+copilot_backup: claude-opus-4.8
 effort: {plan: low, scene: medium, slate: high, dream: high, waking: high, literature: medium, diary: low}
 
 # Spending limits in US dollars. A call is only made if its worst case fits.

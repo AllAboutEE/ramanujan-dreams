@@ -1,6 +1,6 @@
-He has just woken and reaches for the slate before the dream fades. Write down what he remembers as claims that can be tested by computer.
+This is the scene where he wakes and records the dream's formulas in his notebook. Turn the formulas shown in the dream into claims that a computer can test numerically.
 
-First repair what the dream blurred. Do small numerical checks in your head: expand the first few terms, compare the size of both sides, and adjust a constant or sign if that rescues the idea. Keep the strangeness of the idea. Do not swap it for a textbook result, and do not weaken it until it is obvious. If you recognise a claim as well known, leave it out unless nothing else is left.
+The dream's formulas may be slightly wrong. Where a corrected constant, sign or limit makes one numerically true, give the corrected version. Give only the finished claims, without working. Keep the strangeness of the idea. Do not swap it for a textbook result, and do not weaken it until it is obvious. If you recognise a claim as well known, leave it out unless nothing else is left.
 
 Write 1 to 5 claims. Each has:
 - `title`: a short plain name.
@@ -11,7 +11,7 @@ Write 1 to 5 claims. Each has:
 - `modulus`: only for relation "mod", otherwise null. "mod" means lhs and rhs leave the same remainder.
 - `tolerance`: only for "~=", the largest relative error claimed, such as 1e-9, otherwise null.
 
-`waking_note` is one or two sentences in his voice about what slipped away.
+`waking_note` is one or two sentences of story, in his voice, about the moment of waking.
 
 Formula language
 - Operators: + - * / ^ % and parentheses. Always write * for multiplication. Relations: == ~= < <= > >= mod
