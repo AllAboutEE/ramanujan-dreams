@@ -134,7 +134,7 @@ class Copilot:
                 *(["--available-tools=web_search", "--allow-tool=github-mcp-server(web_search)"]
                   if search else ["--available-tools=", "--disable-builtin-mcps"]),
             ]
-            keep = ("PATH", "HOME", "USER", "COPILOT_GITHUB_TOKEN")
+            keep = ("PATH", "HOME", "USER", "COPILOT_GITHUB_TOKEN", "GITHUB_TOKEN")
             environment = {k: os.environ[k] for k in keep if k in os.environ}
             environment["COPILOT_HOME"] = str(Path(folder, "home"))
             events, problem = [], ""

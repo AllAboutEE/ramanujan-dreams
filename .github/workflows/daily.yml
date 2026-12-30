@@ -14,6 +14,7 @@ jobs:
     permissions:
       contents: write
       issues: write
+      copilot-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -29,7 +30,7 @@ jobs:
         id: live
         run: uv run --no-dev ramanujan run
         env:
-          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Save the day, or only its cost if the run failed
         id: save
         if: always() && steps.live.outcome != 'skipped'

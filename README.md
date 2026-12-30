@@ -1,5 +1,7 @@
 # Ramanujan Dreams
 
+**[See his latest day, dream and formulas](https://allaboutee.github.io/ramanujan-dreams/)**
+
 A simulated mathematician lives one day, dreams, and wakes with formulas. Ordinary code then tests every formula.
 
 **This is an AI simulation.** The journals, dreams and formulas are written by a language model playing a character inspired by Srinivasa Ramanujan. They are not his words or results. "Survived" means a computer found no counterexample. It does not mean a formula is proven, or new.
@@ -12,6 +14,12 @@ A simulated mathematician lives one day, dreams, and wakes with formulas. Ordina
 4. On waking he writes down up to five claims in a small formula language.
 5. [`checker.py`](src/ramanujan/checker.py) tests each one numerically. A web search then looks for survivors in the literature.
 6. The results come back to him the next day.
+
+## Where to see the results
+
+- **[The web page](https://allaboutee.github.io/ramanujan-dreams/)** replays his latest day in pixel art and lists every formula with its verdict.
+- **[The problem issues](https://github.com/AllAboutEE/ramanujan-dreams/issues?q=label%3Aproblem)** get a comment after each night spent on them.
+- **[The full journals](data/days)** are saved here, one folder per simulated day.
 
 ## Everyday use
 
@@ -37,10 +45,6 @@ Rehearsal days are kept in `.work/` and are never published.
 
 ## Setup for real runs
 
-Claude runs through a GitHub Copilot plan that includes Claude Opus 5.6.
+Claude runs through the repo owner's GitHub Copilot plan, which must include Claude Opus 5.6. The workflow signs in with GitHub's built-in token, so there is no key to create. Set Pages to deploy from GitHub Actions.
 
-1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with only the "Copilot Requests" permission.
-2. Save it as the repository secret `COPILOT_GITHUB_TOKEN`.
-3. Set Pages to deploy from GitHub Actions.
-
-To use an Anthropic API key instead, set `provider: anthropic` in `config.yaml`, and in `daily.yml` pass the secret `ANTHROPIC_API_KEY` to the "Live, dream and test" step.
+To use an Anthropic API key instead, set `provider: anthropic` in `config.yaml`, save the key as the repository secret `ANTHROPIC_API_KEY`, and pass it to the "Live, dream and test" step in `daily.yml`.
