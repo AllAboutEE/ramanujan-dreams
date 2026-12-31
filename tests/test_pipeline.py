@@ -218,11 +218,11 @@ def test_blocked_twice_goes_to_the_second_backup_model(tmp_path):
 
 
 def test_blocked_on_every_model_stops_and_counts_every_call(tmp_path):
-    claude, sent = copilot_with(tmp_path, [BLOCKED, BLOCKED, BLOCKED])
+    claude, sent = copilot_with(tmp_path, [BLOCKED] * 5)
     with pytest.raises(NoUsableAnswer, match="every model"):
         claude.ask("diary", "s", "p", Diary)
-    assert len(sent) == 3
-    assert sum(e["usd"] for e in read_jsonl(tmp_path / "costs.jsonl")) == pytest.approx(0.15)
+    assert models_of(sent)[-2:] == ["claude-sonnet-5.5", "claude-haiku-5.5"]
+    assert sum(e["usd"] for e in read_jsonl(tmp_path / "costs.jsonl")) == pytest.approx(0.25)
 
 
 def test_copilot_respects_the_run_limit(tmp_path):
@@ -263,3 +263,8 @@ def test_donate_panel(tmp_path):
     page = front("https://ko-fi.com/me")
     assert 'href="https://ko-fi.com/me"' in page
     assert "<dd>$1.50</dd>" in page and "<dd>6</dd>" in page and "2027-01-02" in page
+
+
+def test_every_backup_model_has_a_price():
+    from ramanujan.llm import PRICES
+    assert all(m in PRICES for m in [CONFIG["models"]["copilot"], *CONFIG["copilot_backups"]])
