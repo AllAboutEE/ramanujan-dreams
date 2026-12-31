@@ -122,6 +122,7 @@ class Copilot:
     LONGEST_PROOF = 90_000  # the longest seen so far was about 82,000
     BLOCK_NOTICE = "the response was blocked by content filtering"
     SMALLEST_CAP = 30  # credits; Copilot does not accept less
+    MOST_MISSHAPEN = 4  # badly shaped answers in one step, over all models
 
     def __init__(self, config, ledger, run=subprocess.run):
         self.config, self.ledger, self.run = config, ledger, run
@@ -132,21 +133,26 @@ class Copilot:
         text = (f"This is a writing and mathematics task, not a coding task.\n\n{system}\n\n---\n\n{prompt}"
                 f"\n\n---\n\nReply with one JSON object and nothing else: no introduction and no code "
                 f"fence. It must match this JSON schema exactly:\n{schema}")
-        # A blocked reply moves on to the next model; a badly shaped one is asked again.
-        models, tries = [self.model, *self.config["copilot_backups"]], 0
-        while tries < 3:
+        # A blocked reply moves on to the next model. A badly shaped one is asked again once,
+        # then also moves on: filters sometimes cut a reply short without saying so.
+        models, misshapen, total = [self.model, *self.config["copilot_backups"]], 0, 0
+        while models and total < self.MOST_MISSHAPEN:
             try:
                 answer, evidence = self._call(step, models[0], text, search)
             except Blocked:
                 models.pop(0)
+                misshapen = 0
                 if not models:
                     raise NoUsableAnswer(f"{step}: blocked by a safety filter on every model") from None
                 continue
-            tries += 1
             found = _find_answer(answer, shape)
             if found is not None:
                 return found, evidence
             self._keep_unreadable(step, answer)
+            misshapen, total = misshapen + 1, total + 1
+            if misshapen == 2:
+                models.pop(0)
+                misshapen = 0
         raise NoUsableAnswer(f"{step}: answer had the wrong shape")
 
     def _keep_unreadable(self, step, answer):

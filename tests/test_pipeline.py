@@ -268,3 +268,14 @@ def test_donate_panel(tmp_path):
 def test_every_backup_model_has_a_price():
     from ramanujan.llm import PRICES
     assert all(m in PRICES for m in [CONFIG["models"]["copilot"], *CONFIG["copilot_backups"]])
+
+
+def test_a_reply_cut_short_twice_moves_on_to_the_next_model(tmp_path):
+    cut = ('{"entry": "a", "mot', 0, 5)
+    claude, sent = copilot_with(tmp_path, [cut, cut, GOOD])
+    assert claude.ask("diary", "s", "p", Diary)[0].motif == "b"
+    assert models_of(sent) == ["claude-opus-5.6", "claude-opus-5.6", "claude-opus-5.5"]
+    claude, sent = copilot_with(tmp_path, [cut] * 4)
+    with pytest.raises(NoUsableAnswer, match="wrong shape"):
+        claude.ask("diary", "s", "p", Diary)
+    assert models_of(sent) == ["claude-opus-5.6"] * 2 + ["claude-opus-5.5"] * 2
