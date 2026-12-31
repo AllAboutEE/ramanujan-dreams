@@ -1,0 +1,166 @@
+{
+  "date": "1919-03-15",
+  "written_at": "2026-12-31T04:14:55+00:00",
+  "period": "Back in India",
+  "problem": {
+    "number": 4,
+    "title": "Patterns in the ways to split a number into different parts",
+    "url": "https://github.com/AllAboutEE/ramanujan-dreams/issues/4"
+  },
+  "scenes": [
+    {
+      "place": "home_madras",
+      "time": "morning",
+      "weather": "clear",
+      "activity": "eat",
+      "what_happens": "Propped against a bolster, he eats a little rice and thin buttermilk from a plantain leaf while his mother and the milk-seller argue at the door over whether nine measures or eleven are owed. His half-unpacked trunk stands open, and his brother pairs the woollen socks from England, finding one left over.",
+      "narrative": "They had propped me against the bolster like a parcel not yet claimed. The plantain leaf lay across my knees, with a little rice on it, and buttermilk so thin that it ran to the edge before my fingers could stop it. After five years of cooking for myself over a gas ring, I ate slowly, and not much.\n\nAt the door my mother was telling the milk-seller nine measures. He said eleven. She counted the days aloud; he counted them back to her differently.\n\n\"Ten would make you both wrong,\" I said, but nobody took it up.\n\nMy trunk stood open, smelling of camphor and ship. My brother sat beside it, marrying the woollen socks. He held up the last one, grey, darned at the heel, without a partner.\n\n\"Where is the other?\"\n\n\"In England. It has a Fellowship.\"\n\nHe laughed, and laid it apart from the rest. I looked at it longer than a sock deserves. The letter under my pillow asked about splitting a number into different parts, no part used twice. Six gives four ways. If one pairs things off and a single one remains, the count is odd; that much the sock knew. I wiped my fingers and asked for paper. My mother, without turning from the door, said, \"Rice first.\"",
+      "speech": "Ten would make you both wrong.",
+      "stuck_on": null
+    },
+    {
+      "place": "home_madras",
+      "time": "afternoon",
+      "weather": "clear",
+      "activity": "slate",
+      "what_happens": "With the shutters half closed against the heat, he reads the correspondent's letter and chalks up the counts of partitions into different parts, 1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 22, 27, 32, trying them in fives as he did for p(5n+4) and finding that 2, 6, 18 spoils the simple rule. He turns to the evens and odds, sees the odd counts fall at 0, 1, 2, 5, 7, 12, 15, which are Euler's pentagonal numbers, and begins a longer table to see whether 5 divides the counts along some wider step.",
+      "narrative": "The shutters were half closed, and one bar of sun lay across the slate. I read the letter again and chalked the counts from nought: 1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 22, 27, 32.\n\nI took them in fives, as I had for p(5n+4). From 4 they ran 2, 8, 22. From 3 they ran 2, 6, 18. From 2 they began 1, 5, 15, and I sat up; then 17 gave 38, and I lay back.\n\nThe odd counts behaved better. They stood at 0, 1, 2, 5, 7, 12, 15: Euler's pentagonal numbers. So they must, for in odds and evens 1+x is the same as 1-x, and the product becomes his. The sock had known half of it.\n\nFor five I wanted a wider step. I carried the table to 40, wiping with my wrist until the cloth was white. Steps of 25 looked handsome: 7 and 32 gave 5 and 390; 10 and 35 gave 10 and 585; 12 and 37 gave 15 and 760. But two terms are not a rule, and 1 and 26 gave 1 and 165.\n\nI tried for a reason. With fifth powers put aside, there remained the product in x squared times the fourth power of the product in x. That was three series multiplied together, where p(5n+4) had needed only two. No class of exponents was shut out. The chalk broke, and I had no other piece.",
+      "speech": "Two terms are not a rule. Even three may be only good manners.",
+      "stuck_on": "Whether 5 always divides the counts at 25n+7, 25n+10 and 25n+12. The table stops at 40, so each has only two terms (5, 390; 10, 585; 15, 760). Modulo 5 the numerator is (1-x^2)(1-x^4)... times [(1-x)(1-x^2)...]^4, a product of three series, and he cannot show that any class of exponents must vanish."
+    },
+    {
+      "place": "beach",
+      "time": "evening",
+      "weather": "cloudy",
+      "activity": "talk",
+      "what_happens": "Brought by carriage for the sea air, he sits wrapped in a shawl beside a visitor from Madras, who asks whether Cambridge was very cold, and he answers drily that the vegetables suffered most. Nearby a fisherman coils a wet rope, loses count of the turns, shakes it all out and begins again, while a boy sets shells in rows that the water keeps shortening.",
+      "narrative": "They brought me down by carriage for the sea air and set me on a folded mat, wrapped in a shawl as if I were still in Cambridge. The cloud was low and the evening had no colour in it. A visitor from Madras sat beside me, careful to keep his good shoes out of the wet.\n\n\"Was it very cold there?\" he asked.\n\n\"The vegetables suffered most,\" I said. \"They were boiled until they confessed.\"\n\nHe looked at me to see whether he might laugh, and then he did. He asked about the Fellowship. I told him that one was permitted to walk on the grass, and that it was mostly damp.\n\nNear us a fisherman was coiling a wet rope, counting under his breath. Somewhere past thirty he lost the number. He did not guess. He shook the whole coil out on the sand and began again from one, and I thought well of him.\n\nA small boy had set out shells in rows of five, four and two. The water came up and took one from the end of each. Four, three, one: still no two rows alike. He scowled and ran for more shells.\n\nThe visitor was speaking of the University. I answered him, I hope, sensibly. I was watching for the next wave.",
+      "speech": "The vegetables suffered most. They were boiled until they confessed.",
+      "stuck_on": null
+    }
+  ],
+  "stuck_on": "Whether 5 always divides the counts at 25n+7, 25n+10 and 25n+12. The table stops at 40, so each has only two terms (5, 390; 10, 585; 15, 760). Modulo 5 the numerator is (1-x^2)(1-x^4)... times [(1-x)(1-x^2)...]^4, a product of three series, and he cannot show that any class of exponents must vanish.",
+  "dream": {
+    "narrative": "The cloud is low and the evening has no colour, and the table runs down the wall to forty and stops at a wet edge. I wipe it with my wrist and the cloth comes away white, and each white is a number that has been carried. The plantain leaf is across my knees. The buttermilk is so thin it runs to the rim before my fingers can stop it, and where it runs it leaves rings, one inside another, each ring a fraction on a fraction, one plus x over one plus x squared over one plus. At the door my mother says nine measures, nine measures, and the milk-seller pours five, and five, and five, and the fifth powers go out of the pot and only x squared remains, and the fourth power of the long product sits with the visitor, who keeps his good shoes out of the wet. Was it cold, he asks. The vegetables suffered, I say, and the vegetables are the coefficients two k plus one, and the ones where k is two more than a fifth are frozen, they are zero, they do not grow. A light stands in the doorway behind the milk-seller. Namagiri does not speak. Her hand turns the leaf over and on its back the rice grains are laid in rows, triangular numbers, pentagonal numbers, falling into three columns and three columns and never the fourth. She writes twelve and I am glad, and the table at the wall says seventy-seven, and I do not look at it. The rice goes cold. The rings in the buttermilk close.",
+    "shown": [
+      {
+        "formula": "p(4) + p(9)x + p(14)x^2 + ... = 5 * prod_{k>=1} (1 - x^(5k))^5 / (1 - x^k)^6",
+        "appearance": "Poured from the milk-seller's pot in five measures, each measure a fifth power, the sixth spilling under the door."
+      },
+      {
+        "formula": "[(1-x)(1-x^2)(1-x^3)...]^3 = sum_{k>=0} (-1)^k (2k+1) x^(k(k+1)/2); the term vanishes mod 5 exactly when k ≡ 2 (mod 5), i.e. when k(k+1)/2 ≡ 3 (mod 5), so only exponents ≡ 0 or 1 (mod 5) survive",
+        "appearance": "The visitor's vegetables in a row, the ones at every fifth place after the second frozen black; the rest green."
+      },
+      {
+        "formula": "Modulo 5: (1-x^2)(1-x^4)... has exponents k(3k-1) ≡ 0, 2, 4 (mod 5); (1-x)(1-x^2)... has exponents k(3k-1)/2 ≡ 0, 1, 2 (mod 5); hence (x^2;x^2)(x;x)^4 has no terms in x^(5m+3), and therefore 5 divides p(25n+12)",
+        "appearance": "Rice grains on the back of the plantain leaf in three columns, the fourth column empty; Namagiri's finger writes 12 beneath it. (The table says p(12) = 77.)"
+      },
+      {
+        "formula": "1/R(q) - 1 - R(q) = f(-q^(1/5)) / (q^(1/5) f(-q^5)), where R(q) = q^(1/5) / (1 + q/(1 + q^2/(1 + q^3/(1 + ...)))) and f(-q) = (1-q)(1-q^2)(1-q^3)...",
+        "appearance": "Rings of thin buttermilk spreading to the rim of the leaf, each ring nested in the last, the fifth root shining at the centre."
+      },
+      {
+        "formula": "p(25n + 24) ≡ 0 (mod 25)",
+        "appearance": "Nine measures spoken at the door, and the white cloth on the table at forty folded into twenty-five squares."
+      }
+    ],
+    "seed": 1996444793,
+    "scraps": [
+      "I carried the table to 40, wiping with my wrist until the cloth was white",
+      "After five years of cooking for myself over a gas ring, I ate slowly, and not much.\n\nAt the door my mother was telling the milk-seller nine measures",
+      "Where the work stopped: Whether 5 always divides the counts at 25n+7, 25n+10 and 25n+12. The table stops at 40, so each has only two terms (5, 390; 10, 585; 15, 760). Modulo 5 the numerator is (1-x^2)(1-x^4)... times [(1-x)(1-x^2)...]^4, a product of three series, and he cannot show that any class of exponents must vanish.",
+      "A visitor from Madras sat beside me, careful to keep his good shoes out of the wet.\n\n\"Was it very cold there?\" he asked.\n\n\"The vegetables suffered most,\" I said",
+      "The cloud was low and the evening had no colour in it",
+      "With fifth powers put aside, there remained the product in x squared times the fourth power of the product in x",
+      "The plantain leaf lay across my knees, with a little rice on it, and buttermilk so thin that it ran to the edge before my fingers could stop it"
+    ]
+  },
+  "waking_note": "I woke with the lamp nearly dry and my wrist still white from the dream, and wrote quickly before the rice went cold; the twelve I would not trust, for the table said seventy-seven, which five does not divide. But the long product squared at x and set against the plain one stayed with me, and that is the correspondent's count of unequal parts, so I took it up in place of the twelve.",
+  "claims": [
+    {
+      "title": "Unequal parts, fifth place after the third, always even",
+      "meaning": "Count the ways to write a number as a sum of different whole numbers. For 3, 8, 13, 18 and every fifth number after them, the count is always even.",
+      "link_to_problem": "Answers the correspondent directly: the number of ways to split 5m+3 into different parts is always divisible by 2. The count is computed from ordinary partitions using the dream's product (1-x^2)(1-x^4)..., whose exponents are k(3k-1).",
+      "lhs": "Sum((-1)^k*partitions(5*m+3-k*(3*k-1)), k, -floor((sqrt(60*m+37)-1)/6), floor((sqrt(60*m+37)+1)/6))",
+      "relation": "mod",
+      "rhs": "0",
+      "parameters": [
+        {
+          "name": "m",
+          "kind": "integer",
+          "low": 0.0,
+          "high": 80.0
+        }
+      ],
+      "modulus": 2,
+      "tolerance": null,
+      "result": {
+        "verdict": "inconclusive",
+        "reason": "Too few test points: values are not exact whole numbers.",
+        "latex": "\\sum_{k=-\\left\\lfloor \\frac{\\sqrt{60 \\, m + 37} - 1}{6} \\right\\rfloor}^{\\left\\lfloor \\frac{\\sqrt{60 \\, m + 37} + 1}{6} \\right\\rfloor} \\left(-1\\right)^{k} \\, p\\left(5 \\, m + 3 - k \\, \\left(3 \\, k - 1\\right)\\right) \\equiv 0 \\pmod{2}",
+        "points": 1,
+        "digits": null,
+        "counterexample": null
+      },
+      "literature": null
+    },
+    {
+      "title": "Unequal parts, sevens",
+      "meaning": "The same count of splittings into different parts is also always even for the numbers 6, 13, 20, 27 and so on, one less than each multiple of seven.",
+      "link_to_problem": "A second divisibility pattern for partitions into distinct parts, now along a progression of step 7. It follows from 24n+1 never being a square when n leaves remainder 6 on division by 7.",
+      "lhs": "Sum((-1)^k*partitions(7*m+6-k*(3*k-1)), k, -floor((sqrt(84*m+73)-1)/6), floor((sqrt(84*m+73)+1)/6))",
+      "relation": "mod",
+      "rhs": "0",
+      "parameters": [
+        {
+          "name": "m",
+          "kind": "integer",
+          "low": 0.0,
+          "high": 70.0
+        }
+      ],
+      "modulus": 2,
+      "tolerance": null,
+      "result": {
+        "verdict": "inconclusive",
+        "reason": "Too few test points: values are not exact whole numbers.",
+        "latex": "\\sum_{k=-\\left\\lfloor \\frac{\\sqrt{84 \\, m + 73} - 1}{6} \\right\\rfloor}^{\\left\\lfloor \\frac{\\sqrt{84 \\, m + 73} + 1}{6} \\right\\rfloor} \\left(-1\\right)^{k} \\, p\\left(7 \\, m + 6 - k \\, \\left(3 \\, k - 1\\right)\\right) \\equiv 0 \\pmod{2}",
+        "points": 0,
+        "digits": null,
+        "counterexample": null
+      },
+      "literature": null
+    },
+    {
+      "title": "Unequal parts on the twenty-five squares",
+      "meaning": "For the numbers 16, 41, 66 and every twenty-fifth number after them, the count of splittings into different parts is again even. Here 24n+1 is divisible by 5 but not by 25, so it cannot be a square.",
+      "link_to_problem": "Extends the pattern to the modulus 25 that the dream's cloth was folded into. It gives a rule at 25m+16 where the dream's rule at 25n+12 failed.",
+      "lhs": "Sum((-1)^k*partitions(25*m+16-k*(3*k-1)), k, -floor((sqrt(300*m+193)-1)/6), floor((sqrt(300*m+193)+1)/6))",
+      "relation": "mod",
+      "rhs": "0",
+      "parameters": [
+        {
+          "name": "m",
+          "kind": "integer",
+          "low": 0.0,
+          "high": 40.0
+        }
+      ],
+      "modulus": 2,
+      "tolerance": null,
+      "result": {
+        "verdict": "inconclusive",
+        "reason": "Too few test points: values are not exact whole numbers.",
+        "latex": "\\sum_{k=-\\left\\lfloor \\frac{\\sqrt{300 \\, m + 193} - 1}{6} \\right\\rfloor}^{\\left\\lfloor \\frac{\\sqrt{300 \\, m + 193} + 1}{6} \\right\\rfloor} \\left(-1\\right)^{k} \\, p\\left(25 \\, m + 16 - k \\, \\left(3 \\, k - 1\\right)\\right) \\equiv 0 \\pmod{2}",
+        "points": 0,
+        "digits": null,
+        "counterexample": null
+      },
+      "literature": null
+    }
+  ],
+  "diary": {
+    "entry": "My brother found one grey sock without its partner, and it told me half of what the letter wanted: the count of splittings into unequal parts is odd only at Euler's pentagonal numbers, 0, 1, 2, 5, 7, 12, 15. Fives would not come so easily, for from 2 the counts ran 1, 5, 15 and I sat up, and then 17 gave 38; in steps of 25, the places 7 and 32 gave 5 and 390, 10 and 35 gave 10 and 585, 12 and 37 gave 15 and 760, all divisible by five, but two terms are not a rule, and three series multiplied together shut out no class of exponents before my chalk broke. By the sea a fisherman lost his count past thirty, shook out the whole rope and began again from one, while the water took one shell from the end of each of a boy's rows, five, four and two, and left them still unequal. I woke with three things written and not yet tested: that every fifth place from the third is even, which the pentagonal numbers should settle since none leaves 3 on division by five, then the sevens, and the steps of twenty-five.",
+    "motif": "a grey darned sock without its partner"
+  }
+}
