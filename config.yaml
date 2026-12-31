@@ -8,6 +8,8 @@ provider: copilot
 models: {copilot: claude-opus-5.6, anthropic: claude-opus-5-6}
 # Safety filters sometimes block harmless maths by mistake. Copilot then asks this model once.
 copilot_backup: claude-opus-5.5
+# It once wrote 41,000 tokens for one answer, so it never works harder than this.
+copilot_backup_effort: medium
 effort: {plan: low, scene: medium, slate: high, dream: high, waking: high, literature: medium, diary: low, prove: high}
 
 # Spending limits in US dollars. A call is only made if its worst case fits.

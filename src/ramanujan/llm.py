@@ -152,6 +152,9 @@ class Copilot:
     def _call(self, step, model, text, search):
         # Copilot does not limit the length of an answer, and hard maths can run long.
         reserve = worst_case(model, len(text), search, self.LONGEST_ANSWER)
+        effort = self.config["effort"][step]
+        if model != self.model and effort != "low":
+            effort = self.config["copilot_backup_effort"]
         self.ledger.reserve(reserve)
         cap = max(self.SMALLEST_CAP, int(self.ledger.remaining() / self.CREDIT))
         with tempfile.TemporaryDirectory() as folder:
@@ -159,7 +162,7 @@ class Copilot:
             empty.mkdir()
             command = [
                 "copilot", "-p", text, "--model", model,
-                "--reasoning-effort", self.config["effort"][step],
+                "--reasoning-effort", effort,
                 "--max-ai-credits", str(cap), "--usage-output-file", str(usage_file),
                 "--output-format", "json", "--no-custom-instructions", "--no-ask-user",
                 "--no-auto-update", "--no-color", "--sync-session=off",
