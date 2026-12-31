@@ -16,12 +16,17 @@ def claim(lhs, relation, rhs, *parameters, modulus=None, tolerance=None):
 Q = ("q", "real", 0.05, 0.7)
 N = ("n", "integer", 0, 200)
 RR = "Sum(q^(n^2)/qpoch(q,q,n), n, 0, inf)"
+# Partitions into different parts, written through ordinary partitions and Euler's pentagonal numbers.
+DISTINCT = ("Sum((-1)^k*partitions(5*m+{r}-k*(3*k-1)), k, -floor((sqrt(60*m+{s})-1)/6), "
+            "floor((sqrt(60*m+{s})+1)/6))")
+M = ("m", "integer", 0, 80)
 PI_SERIES = "2*sqrt(2)/9801*Sum(factorial(4*k)*({c}+26390*k)/(factorial(k)^4*396^(4*k)), k, 0, inf)"
 
 TRUE = {
     "rogers-ramanujan": claim(RR, "==", "Prod(1/((1-q^(5*n+1))*(1-q^(5*n+4))), n, 0, inf)", Q),
     "1/pi": claim("1/pi", "==", PI_SERIES.format(c=1103)),
     "p(5n+4)": claim("partitions(5*n+4)", "mod", "0", N, modulus=5),
+    "different parts of 5m+3 are even": claim(DISTINCT.format(r=3, s=37), "mod", "0", M, modulus=2),
     "golden fraction": claim("golden", "==", "ContFrac(1, 1, 1, k)"),
     "basel, a slow series": claim("Sum(1/n^2, n, 1, inf)", "==", "pi^2/6"),
     "alternating": claim("Sum((-1)^n/(2*n+1)^2, n, 0, inf)", "==", "catalan"),
@@ -37,6 +42,7 @@ FALSE = {
     "rogers-ramanujan": claim(RR, "==", "Prod(1/((1-q^(5*n+1))*(1-q^(5*n+3))), n, 0, inf)", Q),
     "1/pi": claim("1/pi", "==", PI_SERIES.format(c=1104)),
     "p(5n+3)": claim("partitions(5*n+3)", "mod", "0", N, modulus=5),
+    "different parts of 5m+2 are even": claim(DISTINCT.format(r=2, s=25), "mod", "0", M, modulus=2),
     "near-integer is not equal": claim("exp(pi*sqrt(163))", "==", "640320^3+744"),
     "basel": claim("Sum(1/n^2, n, 1, inf)", "==", "pi^2/6.0001"),
     "approximation": claim("pi", "~=", "22/7", tolerance=1e-4),
@@ -120,3 +126,10 @@ def test_checker_process_cannot_see_the_environment(monkeypatch):
 ])
 def test_latex_keeps_the_meaning(text, expected):
     assert latex(parse(text, "abc")) == expected
+
+
+def test_signs_and_floors_stay_exact():
+    from ramanujan.formula import Evaluator, parse
+    value = lambda text: Evaluator().value(parse(text), {})
+    assert value("(-1)^(-3)") == -1 and value("1^(-7)") == 1 and value("floor(sqrt(37))") == 6
+    assert all(isinstance(value(t), int) for t in ("(-1)^(-3)", "floor(sqrt(37))"))

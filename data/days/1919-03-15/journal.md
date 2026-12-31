@@ -54,35 +54,41 @@ The cloud is low and the evening has no colour, and the table runs down the wall
 
 I woke with the lamp nearly dry and my wrist still white from the dream, and wrote quickly before the rice went cold; the twelve I would not trust, for the table said seventy-seven, which five does not divide. But the long product squared at x and set against the plain one stayed with me, and that is the correspondent's count of unequal parts, so I took it up in place of the twelve.
 
-### Unequal parts, fifth place after the third, always even: inconclusive
+### Unequal parts, fifth place after the third, always even: survived, already known
 
 $$\sum_{k=-\left\lfloor \frac{\sqrt{60 \, m + 37} - 1}{6} \right\rfloor}^{\left\lfloor \frac{\sqrt{60 \, m + 37} + 1}{6} \right\rfloor} \left(-1\right)^{k} \, p\left(5 \, m + 3 - k \, \left(3 \, k - 1\right)\right) \equiv 0 \pmod{2}$$
 
 Count the ways to write a number as a sum of different whole numbers. For 3, 8, 13, 18 and every fifth number after them, the count is always even.
 
-*Check:* Too few test points: values are not exact whole numbers.
+*Check:* No counterexample found at 81 test points.
 
 *For the problem:* Answers the correspondent directly: the number of ways to split 5m+3 into different parts is always divisible by 2. The count is computed from ordinary partitions using the dream's product (1-x^2)(1-x^4)..., whose exponents are k(3k-1).
 
-### Unequal parts, sevens: inconclusive
+*Literature:* The abstract says it determines all pairs (A, B) for which the distinct partition function at An+B is always even, a family that contains (5, 3); only the abstract was seen, so this pair was not checked in the paper. From memory, Euler's pentagonal number theorem makes the count odd exactly when 24n+1 is a square, and here 24n+1 is 3 mod 5, which is not a square residue. [Source](https://openalex.org/W1763272830)
+
+### Unequal parts, sevens: survived, already known
 
 $$\sum_{k=-\left\lfloor \frac{\sqrt{84 \, m + 73} - 1}{6} \right\rfloor}^{\left\lfloor \frac{\sqrt{84 \, m + 73} + 1}{6} \right\rfloor} \left(-1\right)^{k} \, p\left(7 \, m + 6 - k \, \left(3 \, k - 1\right)\right) \equiv 0 \pmod{2}$$
 
 The same count of splittings into different parts is also always even for the numbers 6, 13, 20, 27 and so on, one less than each multiple of seven.
 
-*Check:* Too few test points: values are not exact whole numbers.
+*Check:* No counterexample found at 71 test points.
 
 *For the problem:* A second divisibility pattern for partitions into distinct parts, now along a progression of step 7. It follows from 24n+1 never being a square when n leaves remainder 6 on division by 7.
 
-### Unequal parts on the twenty-five squares: inconclusive
+*Literature:* The abstract says it determines all pairs (A, B) for which the distinct partition function at An+B is always even, a family that contains (7, 6); only the abstract was seen, so this pair was not checked in the paper. From memory, the pentagonal number theorem gives the same result, since 24n+1 is 5 mod 7, which is not a square residue. [Source](https://openalex.org/W1763272830)
+
+### Unequal parts on the twenty-five squares: survived, already known
 
 $$\sum_{k=-\left\lfloor \frac{\sqrt{300 \, m + 193} - 1}{6} \right\rfloor}^{\left\lfloor \frac{\sqrt{300 \, m + 193} + 1}{6} \right\rfloor} \left(-1\right)^{k} \, p\left(25 \, m + 16 - k \, \left(3 \, k - 1\right)\right) \equiv 0 \pmod{2}$$
 
 For the numbers 16, 41, 66 and every twenty-fifth number after them, the count of splittings into different parts is again even. Here 24n+1 is divisible by 5 but not by 25, so it cannot be a square.
 
-*Check:* Too few test points: values are not exact whole numbers.
+*Check:* No counterexample found at 41 test points.
 
 *For the problem:* Extends the pattern to the modulus 25 that the dream's cloth was folded into. It gives a rule at 25m+16 where the dream's rule at 25n+12 failed.
+
+*Literature:* The abstract says it determines all pairs (A, B) for which the distinct partition function at An+B is always even, a family that contains (25, 16); only the abstract was seen, so this pair was not checked in the paper. From memory, the pentagonal number theorem makes the count odd only when 24n+1 is a square, and here 24n+1 is 10 mod 25, so it is divisible by 5 but not 25 and cannot be a square. [Source](https://openalex.org/W1763272830)
 
 
 ## Diary

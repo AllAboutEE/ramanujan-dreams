@@ -55,7 +55,7 @@ REAL_FUNCTIONS = {
     "cosh": (1, 1, lambda x: mp.cosh(x)),
     "tanh": (1, 1, lambda x: mp.tanh(x)),
     "abs": (1, 1, lambda x: abs(x)),
-    "floor": (1, 1, lambda x: mp.floor(x)),
+    "floor": (1, 1, lambda x: int(mp.floor(x))),  # exact, so it can index and count
     "gamma": (1, 1, lambda x: mp.gamma(x)),
     "digamma": (1, 1, lambda x: mp.digamma(x)),
     "zeta": (1, 2, lambda *a: mp.zeta(*a)),
@@ -287,6 +287,8 @@ class Evaluator:
             if exact:
                 return a // b if a % b == 0 else mpf(a) / b
             return mp.convert(a) / b
+        if exact and a in (1, -1):  # signs such as (-1)^k stay exact for negative k too
+            return -1 if a == -1 and b % 2 else 1
         if exact and b >= 0:
             if a in (0, 1):
                 return a**b if b < 2 else a

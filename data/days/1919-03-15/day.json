@@ -95,14 +95,18 @@
       "modulus": 2,
       "tolerance": null,
       "result": {
-        "verdict": "inconclusive",
-        "reason": "Too few test points: values are not exact whole numbers.",
+        "verdict": "survived",
+        "reason": "No counterexample found at 81 test points.",
         "latex": "\\sum_{k=-\\left\\lfloor \\frac{\\sqrt{60 \\, m + 37} - 1}{6} \\right\\rfloor}^{\\left\\lfloor \\frac{\\sqrt{60 \\, m + 37} + 1}{6} \\right\\rfloor} \\left(-1\\right)^{k} \\, p\\left(5 \\, m + 3 - k \\, \\left(3 \\, k - 1\\right)\\right) \\equiv 0 \\pmod{2}",
-        "points": 1,
+        "points": 81,
         "digits": null,
         "counterexample": null
       },
-      "literature": null
+      "literature": {
+        "status": "known",
+        "url": "https://openalex.org/W1763272830",
+        "note": "The abstract says it determines all pairs (A, B) for which the distinct partition function at An+B is always even, a family that contains (5, 3); only the abstract was seen, so this pair was not checked in the paper. From memory, Euler's pentagonal number theorem makes the count odd exactly when 24n+1 is a square, and here 24n+1 is 3 mod 5, which is not a square residue."
+      }
     },
     {
       "title": "Unequal parts, sevens",
@@ -122,14 +126,18 @@
       "modulus": 2,
       "tolerance": null,
       "result": {
-        "verdict": "inconclusive",
-        "reason": "Too few test points: values are not exact whole numbers.",
+        "verdict": "survived",
+        "reason": "No counterexample found at 71 test points.",
         "latex": "\\sum_{k=-\\left\\lfloor \\frac{\\sqrt{84 \\, m + 73} - 1}{6} \\right\\rfloor}^{\\left\\lfloor \\frac{\\sqrt{84 \\, m + 73} + 1}{6} \\right\\rfloor} \\left(-1\\right)^{k} \\, p\\left(7 \\, m + 6 - k \\, \\left(3 \\, k - 1\\right)\\right) \\equiv 0 \\pmod{2}",
-        "points": 0,
+        "points": 71,
         "digits": null,
         "counterexample": null
       },
-      "literature": null
+      "literature": {
+        "status": "known",
+        "url": "https://openalex.org/W1763272830",
+        "note": "The abstract says it determines all pairs (A, B) for which the distinct partition function at An+B is always even, a family that contains (7, 6); only the abstract was seen, so this pair was not checked in the paper. From memory, the pentagonal number theorem gives the same result, since 24n+1 is 5 mod 7, which is not a square residue."
+      }
     },
     {
       "title": "Unequal parts on the twenty-five squares",
@@ -149,14 +157,18 @@
       "modulus": 2,
       "tolerance": null,
       "result": {
-        "verdict": "inconclusive",
-        "reason": "Too few test points: values are not exact whole numbers.",
+        "verdict": "survived",
+        "reason": "No counterexample found at 41 test points.",
         "latex": "\\sum_{k=-\\left\\lfloor \\frac{\\sqrt{300 \\, m + 193} - 1}{6} \\right\\rfloor}^{\\left\\lfloor \\frac{\\sqrt{300 \\, m + 193} + 1}{6} \\right\\rfloor} \\left(-1\\right)^{k} \\, p\\left(25 \\, m + 16 - k \\, \\left(3 \\, k - 1\\right)\\right) \\equiv 0 \\pmod{2}",
-        "points": 0,
+        "points": 41,
         "digits": null,
         "counterexample": null
       },
-      "literature": null
+      "literature": {
+        "status": "known",
+        "url": "https://openalex.org/W1763272830",
+        "note": "The abstract says it determines all pairs (A, B) for which the distinct partition function at An+B is always even, a family that contains (25, 16); only the abstract was seen, so this pair was not checked in the paper. From memory, the pentagonal number theorem makes the count odd only when 24n+1 is a square, and here 24n+1 is 10 mod 25, so it is divisible by 5 but not 25 and cannot be a square."
+      }
     }
   ],
   "diary": {

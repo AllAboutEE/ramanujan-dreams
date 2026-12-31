@@ -10,7 +10,7 @@ from test_checker import TRUE, claim
 
 N, X = ("n", "integer", 1, 9), ("x", "real", 0.1, 0.9)
 SUPPORTED = {
-    **{k: v for k, v in TRUE.items() if k not in ("gaussian integral", "near-integer")},
+    **{k: v for k, v in TRUE.items() if k not in ("gaussian integral", "near-integer", "different parts of 5m+3 are even")},
     "catalan fraction": claim("catalan", "==", "pi/8*log(2+sqrt(3))+(3/4)/ContFrac(2,-2*k*(2*k-1)^3,10*k^2+7*k+2,k)"),
     "partial sums": claim("catalan-3/8*Sum(1/((2*n+1)^2*binomial(2*n,n)),n,0,N-1)", "<", "1", ("N", "integer", 1, 9)),
     "negative powers": claim("Sum(2^(1-2*k)/k, k, 1, inf)", ">", "0"),
