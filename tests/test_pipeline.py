@@ -177,17 +177,31 @@ def test_copilot_failure_without_a_usage_report_counts_as_the_worst_case(tmp_pat
     assert claude.ledger.this_run > 0.3
 
 
-def test_a_blocked_reply_goes_once_to_the_backup_model(tmp_path):
-    blocked = ("The model returned no content because the response was blocked by content filtering.", 0, 5)
-    claude, sent = copilot_with(tmp_path, [blocked, ('{"entry": "a", "motif": "b"}', 0, 5)])
+BLOCKED = ("The model returned no content because the response was blocked by content filtering.", 0, 5)
+GOOD = ('{"entry": "a", "motif": "b"}', 0, 5)
+models_of = lambda sent: [c[c.index("--model") + 1] for c, _ in sent]
+
+
+def test_a_blocked_reply_goes_to_the_first_backup_model(tmp_path):
+    claude, sent = copilot_with(tmp_path, [BLOCKED, GOOD])
     claude.config = {**claude.config, "effort": {"diary": "high"}}
     assert claude.ask("diary", "s", "p", Diary)[0].motif == "b"
-    assert [c[c.index("--model") + 1] for c, _ in sent] == ["claude-opus-5.6", "claude-opus-5.5"]
+    assert models_of(sent) == ["claude-opus-5.6", "claude-opus-5.5"]
     assert [c[c.index("--reasoning-effort") + 1] for c, _ in sent] == ["high", "medium"]
-    claude, sent = copilot_with(tmp_path, [blocked, blocked])
-    with pytest.raises(NoUsableAnswer, match="safety filter"):
+
+
+def test_blocked_twice_goes_to_the_second_backup_model(tmp_path):
+    claude, sent = copilot_with(tmp_path, [BLOCKED, BLOCKED, GOOD])
+    assert claude.ask("diary", "s", "p", Diary)[0].motif == "b"
+    assert models_of(sent) == ["claude-opus-5.6", "claude-opus-5.5", "claude-sonnet-5.6"]
+
+
+def test_blocked_on_every_model_stops_and_counts_every_call(tmp_path):
+    claude, sent = copilot_with(tmp_path, [BLOCKED, BLOCKED, BLOCKED])
+    with pytest.raises(NoUsableAnswer, match="every model"):
         claude.ask("diary", "s", "p", Diary)
-    assert len(sent) == 2
+    assert len(sent) == 3
+    assert sum(e["usd"] for e in read_jsonl(tmp_path / "costs.jsonl")) == pytest.approx(0.15)
 
 
 def test_copilot_respects_the_run_limit(tmp_path):

@@ -129,15 +129,17 @@ class Copilot:
         text = (f"This is a writing and mathematics task, not a coding task.\n\n{system}\n\n---\n\n{prompt}"
                 f"\n\n---\n\nReply with one JSON object and nothing else: no introduction and no code "
                 f"fence. It must match this JSON schema exactly:\n{schema}")
-        model = self.model
-        for _ in range(3):
+        # A blocked reply moves on to the next model; a badly shaped one is asked again.
+        models, tries = [self.model, *self.config["copilot_backups"]], 0
+        while tries < 3:
             try:
-                answer, evidence = self._call(step, model, text, search)
+                answer, evidence = self._call(step, models[0], text, search)
             except Blocked:
-                if model != self.model:
-                    raise NoUsableAnswer(f"{step}: blocked by a safety filter twice") from None
-                model = self.config["copilot_backup"]
+                models.pop(0)
+                if not models:
+                    raise NoUsableAnswer(f"{step}: blocked by a safety filter on every model") from None
                 continue
+            tries += 1
             found = _find_answer(answer, shape)
             if found is not None:
                 return found, evidence
