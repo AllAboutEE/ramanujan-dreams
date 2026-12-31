@@ -129,3 +129,10 @@ def test_answers_are_found_among_other_text():
                  f'{{"plan": "draft"}} then {good}', good.replace("\\n", "\n")):
         assert _find_answer(text, ProofAttempt).proof == "simp"
     assert _find_answer("no answer {", ProofAttempt) is None
+
+
+def test_earlier_proofs_are_shown_without_their_proofs():
+    text = open("lean/Proved/P_1912_03_01_1.lean").read()
+    short = prover.outline(text)
+    assert "theorem catT_one : Ramanujan.catalan = catT 1" in short and "theorem claim_1912_03_01_1" in short
+    assert "linear_combination" not in short and len(short) < len(text) / 2

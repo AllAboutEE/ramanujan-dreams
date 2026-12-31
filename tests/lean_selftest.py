@@ -4,7 +4,7 @@
 2. Honest proofs pass the final judge.
 3. False claims and attempts to cheat do not.
 
-Pass a part to run: statements, honest, cheats-0, cheats-1 or sandbox. The workflow
+Pass a part to run: statements, honest, cheats-0, cheats-1, reuse or sandbox. The workflow
 runs the parts on separate machines, because the judge needs a clean project.
 """
 
@@ -74,6 +74,14 @@ def main(part):
         expect(f"attempt accepts: {name}", ok, text)
         ok, text = prover.judge(KEY, item, {"lemmas": lemmas, "proof": proof, "stones": []}, PROJECT)
         expect(f"judge accepts: {name}", ok, text)
+    if part == "reuse":
+        old, stones = "1912-03-01-1", prover.stepping_stones(PROJECT)
+        item, proof = prover.load_claims("data")[old], f"exact {prover.theorem_name(old)}"
+        prover.build_stones(PROJECT)
+        ok, text = prover.run_lean(PROJECT, prover.solution_text(item, KEY, "", proof, stones))
+        expect("attempt can use an earlier proof", ok, text)
+        ok, text = prover.judge(KEY, item, {"lemmas": "", "proof": proof, "stones": stones}, PROJECT)
+        expect("judge accepts a proof that uses an earlier one", ok, text)
     half = list(CHEATS.items())[int(part[-1])::2] if part.startswith("cheats-") else ()
     for name, (item, lemmas, proof) in half:
         ok, text = prover.judge(KEY, item, {"lemmas": lemmas, "proof": proof, "stones": []}, PROJECT)

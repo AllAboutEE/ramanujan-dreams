@@ -116,6 +116,7 @@ class Copilot:
     TIME_LIMIT = 900
     CREDIT = 0.01
     LONGEST_ANSWER = 45_000  # tokens; the longest seen so far was about 41,000
+    LONGEST_PROOF = 90_000  # the longest seen so far was about 82,000
     BLOCK_NOTICE = "the response was blocked by content filtering"
     SMALLEST_CAP = 30  # credits; Copilot does not accept less
 
@@ -151,7 +152,8 @@ class Copilot:
 
     def _call(self, step, model, text, search):
         # Copilot does not limit the length of an answer, and hard maths can run long.
-        reserve = worst_case(model, len(text), search, self.LONGEST_ANSWER)
+        reserve = worst_case(model, len(text), search,
+                             self.LONGEST_PROOF if step == "prove" else self.LONGEST_ANSWER)
         effort = self.config["effort"][step]
         if model != self.model and effort != "low":
             effort = self.config["copilot_backup_effort"]

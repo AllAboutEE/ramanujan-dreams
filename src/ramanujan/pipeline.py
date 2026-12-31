@@ -277,7 +277,8 @@ def claims_markdown(claims):
 
 
 NOTICE = ("*An AI simulation. These are not Ramanujan's words or results. "
-          "\"Survived\" means no counterexample was found, not that a claim is proven or new.*")
+          "\"Survived\" means no counterexample was found. \"Proven\" means the Lean proof checker "
+          "accepted a complete proof. Neither means a claim is new.*")
 
 
 def journal(record):

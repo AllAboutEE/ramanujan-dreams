@@ -122,6 +122,12 @@ def run_lean(project, text):
     return done.returncode == 0 and "declaration uses `sorry`" not in messages, messages
 
 
+def outline(text):
+    """The statements in a proof file, without their proofs, which can be very long."""
+    found = re.findall(r"^(?:theorem|lemma|noncomputable def) .*?:=(?: by)?$|^noncomputable def .*$", text, re.M | re.S)
+    return "\n".join(re.sub(r"\s*:=(?: by)?$", "", f) if not f.startswith("noncomputable") else f for f in found)
+
+
 def build_stones(project):
     """Compile earlier proofs. They are Claude's code too, so this is sandboxed."""
     project = Path(project).resolve()
@@ -150,7 +156,8 @@ def attempt(key, claim, claude, project, prompt, say=print):
     """Returns (solution or None, rounds used, last messages)."""
     stones = stepping_stones(project)
     goal = lean.statement(claim, theorem_name(key))
-    known = "\n\n".join((Path(project) / "Proved" / f"{s}.lean").read_text()[:4000] for s in stones)
+    known = "\n\n".join(f"-- Proved.{s}, in namespace Helpers_{s[2:]} apart from the final theorem\n"
+                        + outline((Path(project) / "Proved" / f"{s}.lean").read_text())[:12_000] for s in stones)
     background = (f"The formula, in words: {claim['meaning']}\n\nThe theorem to prove:\n{goal}\n\n"
                   f"Extra definitions (Ramanujan.Basic):\n{(Path(project) / 'Ramanujan/Basic.lean').read_text()}"
                   + (f"\n\nAlready proven, imported and usable:\n{known}" if stones else ""))
