@@ -97,9 +97,9 @@
         "counterexample": null
       },
       "literature": {
-        "status": "no match found",
-        "url": null,
-        "note": "No web search was possible in this session, so false here means unchecked, not that a search came up empty. From memory, an equivalent log-tangent formula at pi/20 and 3*pi/20 appears in David Bradley's work on series acceleration for Catalan's constant, so this is probably already known and that is the first place to check."
+        "status": "known",
+        "url": "https://arxiv.org/abs/0706.0356v1",
+        "note": "This belongs to the log tangent integral evaluations behind Bradley's series acceleration formulae for Catalan's constant, and the abstract describes that family but does not display this window. From memory, the pi/20 to 3*pi/20 integral is the one used there for the Lucas-number series, and it also follows from the quintuple-angle product for tan."
       }
     },
     {
@@ -121,9 +121,9 @@
         "counterexample": null
       },
       "literature": {
-        "status": "no match found",
+        "status": "probably known",
         "url": null,
-        "note": "No web search was possible in this session, so the literature is unchecked. The identity follows from the standard Fourier series of log cot x and a finite sine sum at multiples of pi/14, making it the sevenths analogue of claim 1 and probably a case of known log-tangent or Clausen function relations."
+        "note": "No search result shows this sevenths identity explicitly, although Bradley's paper on log tangent integrals and Catalan's constant is closely related. It is a routine consequence of the Fourier series of log cot x, or equivalently of the multiple-angle product for tan(7x), which gives a distribution relation for the inverse tangent integral or Clausen function."
       }
     },
     {
@@ -152,9 +152,9 @@
         "counterexample": null
       },
       "literature": {
-        "status": "no match found",
+        "status": "probably known",
         "url": null,
-        "note": "No web search was possible in this session, so the literature is unchecked. The formula follows directly by integrating the standard series log cot x = 2*Sum(cos(2(2n-1)x)/(2n-1)) term by term against exp(-s*x), so it is a routine consequence of a textbook result."
+        "note": "No search result states this exponentially damped formula, although several abstracts treat log-tangent integrals against general square-integrable functions. It follows routinely by integrating the standard Fourier series log cot x = 2*Sum(cos(2*(2*n - 1)*x)/(2*n - 1)) term by term against exp(-s*x)."
       }
     }
   ],

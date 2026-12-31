@@ -43,3 +43,5 @@
 {"at": "2026-12-31T00:36:41+00:00", "step": "waking", "model": "claude-opus-5.6", "input_tokens": 8237, "output_tokens": 2107, "usd": 0.07497}
 {"at": "2026-12-31T00:36:41+00:00", "step": "literature", "model": "claude-opus-5.6", "input_tokens": 5025, "output_tokens": 1177, "usd": 0.04031}
 {"at": "2026-12-31T00:36:41+00:00", "step": "diary", "model": "claude-opus-5.6", "input_tokens": 6259, "output_tokens": 1013, "usd": 0.0432}
+{"at": "2026-12-31T00:46:48+00:00", "step": "search", "model": "claude-opus-5.6", "input_tokens": 4507, "output_tokens": 105, "usd": 0.02463}
+{"at": "2026-12-31T00:46:48+00:00", "step": "literature", "model": "claude-opus-5.6", "input_tokens": 11774, "output_tokens": 1828, "usd": 0.08708}

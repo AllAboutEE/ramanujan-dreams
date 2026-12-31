@@ -1,6 +1,6 @@
 """A stand-in for Claude with canned replies, for tests and --dry-run."""
 
-from .models import (Claim, DayPlan, Diary, Dream, Literature, Parameter, Scene, ScenePlan, Vision,
+from .models import (Claim, DayPlan, Diary, Dream, Literature, Parameter, Queries, Scene, ScenePlan, Vision,
                      Waking)
 
 TIMES = ("dawn", "morning", "afternoon", "evening", "night")
@@ -51,6 +51,9 @@ class Rehearsal:
 
     def _waking(self, prompt):
         return Waking(waking_note="The last lamp went out before I could count it.", claims=CLAIMS)
+
+    def _queries(self, prompt):
+        return Queries(queries=[])
 
     def _literature(self, prompt):
         return Literature(findings=[])

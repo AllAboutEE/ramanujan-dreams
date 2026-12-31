@@ -67,9 +67,14 @@ class Waking(Shape):
     claims: list[Claim]
 
 
+class Queries(Shape):
+    queries: list[str]
+
+
 class Finding(Shape):
     claim_number: int
     known: bool
+    likely_known: bool
     url: str | None
     note: str
 

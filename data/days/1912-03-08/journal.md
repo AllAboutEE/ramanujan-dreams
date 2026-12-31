@@ -50,7 +50,7 @@ She presses the last voucher down upon itself, a square, and it is still two-thi
 
 I woke with the lamp gone to a blue bead and the slate still warm under my hand, and I wrote the milk-seller and the lamps first, before the rope could come apart; the last voucher, the square one, I tried by the tangent series before the light came, and it gave 1.6885, not two-thirds of anything, so I let it go.
 
-### The milk-seller's level measure: survived, no match found
+### The milk-seller's level measure: survived, already known
 
 $$\int_{\frac{\pi}{20}}^{\frac{3 \, \pi}{20}} \log\left(\frac{1}{\tan\left(x\right)}\right) \, dx = \frac{2}{5} \, G$$
 
@@ -60,9 +60,9 @@ The area under the curve log cot x between 9 degrees and 27 degrees is exactly t
 
 *For the problem:* Because the interval avoids the singularity at 0, the integrand is smooth there and ordinary quadrature or a Taylor expansion converges geometrically, giving G = (5/2) times an easily computed integral.
 
-*Literature:* No web search was possible in this session, so false here means unchecked, not that a search came up empty. From memory, an equivalent log-tangent formula at pi/20 and 3*pi/20 appears in David Bradley's work on series acceleration for Catalan's constant, so this is probably already known and that is the first place to check.
+*Literature:* This belongs to the log tangent integral evaluations behind Bradley's series acceleration formulae for Catalan's constant, and the abstract describes that family but does not display this window. From memory, the pi/20 to 3*pi/20 integral is the one used there for the Lucas-number series, and it also follows from the quintuple-angle product for tan. [Source](https://arxiv.org/abs/0706.0356v1)
 
-### Lamps by sevenths: survived, no match found
+### Lamps by sevenths: survived, probably known
 
 $$\int_{0}^{\frac{\pi}{28}} \log\left(\frac{1}{\tan\left(x\right)}\right) \, dx + \int_{\frac{3 \, \pi}{28}}^{\frac{5 \, \pi}{28}} \log\left(\frac{1}{\tan\left(x\right)}\right) \, dx = \frac{4}{7} \, G$$
 
@@ -72,9 +72,9 @@ If you take the area under log cot x on two lit stretches of the wall, from 0 to
 
 *For the problem:* Expresses G through integrals over short windows; the same alternating-window pattern works for other odd divisions and gives Catalan's constant from integrals over small intervals.
 
-*Literature:* No web search was possible in this session, so the literature is unchecked. The identity follows from the standard Fourier series of log cot x and a finite sine sum at multiples of pi/14, making it the sevenths analogue of claim 1 and probably a case of known log-tangent or Clausen function relations.
+*Literature:* No search result shows this sevenths identity explicitly, although Bradley's paper on log tangent integrals and Catalan's constant is closely related. It is a routine consequence of the Fourier series of log cot x, or equivalently of the multiple-angle product for tan(7x), which gives a distribution relation for the inverse tangent integral or Clausen function.
 
-### The coiled rope pressed flat: survived, no match found
+### The coiled rope pressed flat: survived, probably known
 
 $$\int_{0}^{\frac{\pi}{2}} \exp\left(\left(-s\right) \, x\right) \, \log\left(\frac{1}{\tan\left(x\right)}\right) \, dx = 2 \, s \, \left(1 + \exp\left(\frac{\left(-s\right) \, \pi}{2}\right)\right) \, \left(\sum_{n=1}^{\infty} \frac{1}{\left(2 \, n - 1\right) \, \left(s^{2} + 4 \, \left(2 \, n - 1\right)^{2}\right)}\right)$$
 
@@ -84,7 +84,7 @@ Damping log cot x by a decaying exponential over a quarter turn gives a series o
 
 *For the problem:* Not a direct route to G, but its slope at s = 0 recovers the sum of inverse odd cubes, showing how the rope's turns carry the odd-number sums of which Catalan's number is one.
 
-*Literature:* No web search was possible in this session, so the literature is unchecked. The formula follows directly by integrating the standard series log cot x = 2*Sum(cos(2(2n-1)x)/(2n-1)) term by term against exp(-s*x), so it is a routine consequence of a textbook result.
+*Literature:* No search result states this exponentially damped formula, although several abstracts treat log-tangent integrals against general square-integrable functions. It follows routinely by integrating the standard Fourier series log cot x = 2*Sum(cos(2*(2*n - 1)*x)/(2*n - 1)) term by term against exp(-s*x).
 
 
 ## Diary

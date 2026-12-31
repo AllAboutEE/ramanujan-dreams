@@ -9,10 +9,10 @@ from pathlib import Path
 
 import yaml
 
-from . import checker, world
+from . import checker, papers, world
 from .formula import FormulaError
 from .llm import BudgetExceeded, NoUsableAnswer, read_jsonl
-from .models import DayPlan, Diary, Dream, Literature, Scene, Waking
+from .models import DayPlan, Diary, Dream, Literature, Queries, Scene, Waking
 
 MAX_CLAIMS = 5
 NOTEBOOK = "No letter has come. He is following his own notebook, picking up whatever nags at him most."
@@ -33,7 +33,8 @@ def load_days(data):
 
 
 class Day:
-    def __init__(self, root, data, config, claude, problem=None, seed=None):
+    def __init__(self, root, data, config, claude, problem=None, seed=None, search=papers.search):
+        self.search = search
         self.root, self.data, self.config, self.claude = Path(root), Path(data), config, claude
         self.problem = problem
         self.days = load_days(data)
@@ -197,13 +198,18 @@ class Day:
             + (f" (modulus {c['modulus']})" if c["relation"] == "mod" else "") + f". {c['meaning']}"
             for i, c in survivors)
         try:
-            answer, content = self.claude.ask("literature", self.prompt("literature"), text,
-                                              Literature, search=True)
+            queries, _ = self.claude.ask("search", self.prompt("search"), text, Queries)
+            found_papers, worked = self.search(queries.queries)
+            if not worked:
+                raise NoUsableAnswer("The search for papers did not work.")
+            listing = "\n\n".join(f"{p['url']}\n{p['title']}\n{p['about']}" for p in found_papers)
+            answer, _ = self.claude.ask("literature", self.prompt("literature"),
+                                        f"{text}\n\nSearch results:\n{listing or 'None.'}", Literature)
         except (NoUsableAnswer, BudgetExceeded) as error:
             for _, claim in survivors:
                 claim["literature"] = {"status": "not searched", "url": None, "note": str(error)}
             return
-        evidence = " ".join(str(b) for b in content if b.type != "text")
+        links = {p["url"] for p in found_papers}
         found = {f.claim_number: f for f in answer.findings}
         for number, claim in survivors:
             f = found.get(number)
@@ -211,9 +217,9 @@ class Day:
                 claim["literature"] = {"status": "not searched", "url": None, "note": ""}
                 continue
             # A link only counts if the search really returned it.
-            url = f.url if f.url and f.url.startswith("https://") and f.url in evidence else None
-            claim["literature"] = {"status": "known" if f.known and url else "no match found",
-                                   "url": url, "note": f.note}
+            url = f.url if f.url in links else None
+            status = "known" if f.known and url else "probably known" if f.known or f.likely_known else "no match found"
+            claim["literature"] = {"status": status, "url": url, "note": f.note}
 
     def _remember(self, scenes, dream, claims):
         results = "\n".join(f"- {c['title']}" for c in claims) or "- nothing he could write down"
@@ -256,6 +262,8 @@ def verdict_label(claim):
     verdict, book = claim["result"]["verdict"], claim.get("literature")
     if claim.get("proof"):
         return "proven, already known" if book and book["status"] == "known" else "proven"
+    if verdict == "survived" and book and book["status"] == "probably known":
+        return "survived, probably known"
     if verdict == "survived" and book and book["status"] != "not searched":
         return "survived, already known" if book["status"] == "known" else "survived, no match found"
     return verdict
