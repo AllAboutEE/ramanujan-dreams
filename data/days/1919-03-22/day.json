@@ -1,0 +1,136 @@
+{
+  "date": "1919-03-22",
+  "written_at": "2026-12-31T04:34:13+00:00",
+  "period": "Back in India",
+  "problem": {
+    "number": 2,
+    "title": "Is every problem whose answer is easy to check also easy to solve? (P vs NP)",
+    "url": "https://github.com/AllAboutEE/ramanujan-dreams/issues/2"
+  },
+  "scenes": [
+    {
+      "place": "temple",
+      "time": "dawn",
+      "weather": "clear",
+      "activity": "pray",
+      "what_happens": "Before the heat rises he stands at the temple tank while a woman lays out a kolam of rice-flour dots, skipping some and joining others, and a priest weighs out camphor on a brass balance, adding and removing small pieces until the pans hang level.",
+      "narrative": "Before the heat rose I stood at the temple tank. The stone steps were cool and the water held the sky without a ripple. Beside me a woman knelt over her kolam, pinching rice-flour between finger and thumb, skipping some dots and joining others in one unbroken line. Nearby the priest weighed camphor on a small brass balance, adding a sliver, taking one away, until the pans hung level. I prayed to Namagiri, and while I prayed I could not help watching him. The letter from the correspondent came to mind: pick some numbers to reach a target. The priest was doing exactly that with his pieces, and he was not trying every choice. He corrected by feel, and he knew at once when it was right. Checking is the balance settling. I tried it on 3, 5, 8, 13 for a target of 21: 8 and 13 at once. For 3, 5, 8, 13 and a target of 22, none; I counted sixteen sums and 22 was not among them. The pans cannot tell me that beforehand. I have no rule for the counting, only the doubling. I went home with the sixteen still in my head, and my tea cold.",
+      "speech": "The balance settles at once, but who tells it where to begin?",
+      "stuck_on": null
+    },
+    {
+      "place": "home_madras",
+      "time": "afternoon",
+      "weather": "clear",
+      "activity": "slate",
+      "what_happens": "Lying propped on the verandah, he takes the letter's list 3, 5, 7, 11, 13 with target 18 and counts the choosing ways as the coefficient in the product (1+x^3)(1+x^5)(1+x^7)(1+x^11)(1+x^13), finding three, {5,13}, {7,11} and {11,7 is the same, so} only those two plus {3,... } fails, leaving exactly two, and he sees that expanding the product is itself the doubling search unless the numbers are small, when a table of sums up to the target grows only with the list times the target. He writes that this shortcut fails when the numbers themselves have many digits, and cannot tell whether some cleverer path exists, so he leaves the question open beside last week's untested claim about every fifth place.",
+      "narrative": "Propped on the verandah, with the slate on my knees and the afternoon light flat and clear, I first faced the dream formulas. The even fifth places survived at 81 points, the sevens at 71, the twenty-five steps at 41. Survival is not proof, and I wrote nothing more beside them. Then I took the letter's list, 3, 5, 7, 11, 13, with target 18. By hand: 5 and 13 make 18; 7 and 11 make 18. With 3 I needed 15 from the rest, and found none. Three numbers gave 15, 19, 21 and more, never 18. So there are exactly two ways, the coefficient of x^18 in (1+x^3)(1+x^5)(1+x^7)(1+x^11)(1+x^13). Expanding that product is the doubling itself. But for small numbers I can keep a table of the sums reached, 0 to 18, adding one number at a time. That is five lines of eighteen places. It grows with the list times the target. If the target has twenty digits, the table has more places than I could ever write. Whether a cleverer road exists, I cannot say.",
+      "speech": "Five lines of eighteen places, yes. But twenty digits?",
+      "stuck_on": "Whether the sums-table, whose work grows with list length times target, can be replaced by a method whose work grows only as a fixed power of the number of digits of the target, e.g. for a 20-digit target; I found no such rule."
+    },
+    {
+      "place": "beach",
+      "time": "evening",
+      "weather": "cloudy",
+      "activity": "walk",
+      "what_happens": "Walking slowly with his brother under a low sky, he watches a vendor argue over a bill of coins, the buyer trying first one handful then another to make the exact sum, while a net is dragged up and its floats are counted off in pairs.",
+      "narrative": "My brother walked at my pace, which was hardly a pace. The clouds hung low, and the sand had lost its heat. Twice I stopped and pretended to look at the water until my breath came back.\n\nBy the boats a buyer was settling with a vendor for eleven annas. He had an eight-anna piece, a four-anna piece and two two-anna pieces. He offered one handful, then another. The vendor pushed each back, louder every time.\n\n\"He may try all sixteen,\" I told my brother. \"Every coin is even. Eleven is odd.\"\n\nThat pleased me for some twenty steps. Then I remembered 3, 5, 8, 13 and the target 22. There odd and even forbade nothing. Division by three or by five forbade nothing either, and still no choice gave 22. One lock had opened with a small key. I had no reason to think every lock had one.\n\nThe fishermen were dragging up the net, counting the floats in pairs. My brother asked what I was muttering. I said the man needed a one-anna coin, and that someone should tell him before dark.",
+      "speech": "Let him try all sixteen. Even coins will never make eleven.",
+      "stuck_on": null
+    }
+  ],
+  "stuck_on": "Whether the sums-table, whose work grows with list length times target, can be replaced by a method whose work grows only as a fixed power of the number of digits of the target, e.g. for a 20-digit target; I found no such rule.",
+  "dream": {
+    "narrative": "The balance of brass hangs in the river air, and on one pan sits eleven annas of camphor, on the other the list 3, 5, 7, 11, 13. I add a sliver, take one away. The pans will not hang level at 18. The vendor laughs and the buyer laughs and both of them are fishermen, dragging a net whose floats come up in pairs, even, even, and one odd float that is my breath.\n\nI stand at the water pretending to look. The floats count themselves: 81, 71, 41, like three lamps left burning in a row of many. The fifth places, the sevens, the twenty-five steps. Every other lamp has gone dark and the dark is a rule, but I have only the doubling, the doubling, the doubling, and the doubling swallows the shore.\n\nThen the light on the water is not light. Namagiri stands in it, and her hand is the net, and the knots of the net are written in red. She does not look at me. She lets the floats rise and each float has a number on its belly. The lock on the temple door has a hole for every divisor, and I have no reason to think every lock has a key, and she turns the lock and shows me the key is a power of the digits, twenty digits, small as a bead.\n\nThe pans hang level. I wake with the taste of camphor.",
+    "shown": [
+      {
+        "formula": "S(n) = 2^n - 1 pans, but the level pans hold at n^3 * log(10^20) = 8000 * 46.05...",
+        "appearance": "Red digits on the brass pans, the cube of twenty written in the left pan, the logarithm swinging in the right until they sat level."
+      },
+      {
+        "formula": "81 - 71 = 10, 71 - 41 = 30, and 10 : 30 = (1/3) = 3/(5+7-3)",
+        "appearance": "Three lamps in a row, the gaps between them painted on the water as a ratio of the list 3, 5, 7."
+      },
+      {
+        "formula": "number of subsets of {3,5,7,11,13} summing to 18 = 2, namely 5+13 and 3+7+... = 1 + 1/(1 - 1/2)",
+        "appearance": "Net-knots tied in pairs; she pulled two threads and the rest of the net fell away, and the sum on her palm did not quite add up."
+      },
+      {
+        "formula": "x^(1/20) = 1 + (annas/16)^(1/2) for eleven annas, x = 1.8283...^20",
+        "appearance": "The vendor's coins stacked in a tower, the exponent a tiny twenty hanging off the top coin like a lamp."
+      }
+    ],
+    "seed": 951395356,
+    "scraps": [
+      "The even fifth places survived at 81 points, the sevens at 71, the twenty-five steps at 41",
+      "Where the work stopped: Whether the sums-table, whose work grows with list length times target, can be replaced by a method whose work grows only as a fixed power of the number of digits of the target, e.g. for a 20-digit target; I found no such rule.",
+      "Nearby the priest weighed camphor on a small brass balance, adding a sliver, taking one away, until the pans hung level",
+      "I have no rule for the counting, only the doubling",
+      "Twice I stopped and pretended to look at the water until my breath came back.\n\nBy the boats a buyer was settling with a vendor for eleven annas",
+      "Then I took the letter's list, 3, 5, 7, 11, 13, with target 18",
+      "I had no reason to think every lock had one.\n\nThe fishermen were dragging up the net, counting the floats in pairs"
+    ]
+  },
+  "waking_note": "I wake with camphor on my tongue and the lamp nearly out, and I write quickly before the pans stop swinging. Two of the dream's numbers had to be mended, and the lamp gaps I leave alone.",
+  "claims": [
+    {
+      "title": "Two ways to make eighteen",
+      "meaning": "Of the 32 ways to choose from the list 3, 5, 7, 11, 13, exactly two add up to 18: 5+13 and 7+11. The dream's third subset (3+7+...) was a false thread, and I have cut it away.",
+      "link_to_problem": "This is the small checking-and-counting task of the letter, done by running through all 2^5 choices.",
+      "lhs": "Sum(floor(1/(1+(3*(floor(m/1)%2)+5*(floor(m/2)%2)+7*(floor(m/4)%2)+11*(floor(m/8)%2)+13*(floor(m/16)%2)-18)^2)), m, 0, 31)",
+      "relation": "==",
+      "rhs": "2",
+      "parameters": [],
+      "modulus": null,
+      "tolerance": null,
+      "result": {
+        "verdict": "survived",
+        "reason": "No counterexample found at its only value, agreeing to 45 digits.",
+        "latex": "\\sum_{m=0}^{31} \\left\\lfloor \\frac{1}{1 + \\left(3 \\, \\left(\\left\\lfloor \\frac{m}{1} \\right\\rfloor \\bmod 2\\right) + 5 \\, \\left(\\left\\lfloor \\frac{m}{2} \\right\\rfloor \\bmod 2\\right) + 7 \\, \\left(\\left\\lfloor \\frac{m}{4} \\right\\rfloor \\bmod 2\\right) + 11 \\, \\left(\\left\\lfloor \\frac{m}{8} \\right\\rfloor \\bmod 2\\right) + 13 \\, \\left(\\left\\lfloor \\frac{m}{16} \\right\\rfloor \\bmod 2\\right) - 18\\right)^{2}} \\right\\rfloor = 2",
+        "points": 1,
+        "digits": 45,
+        "counterexample": null
+      },
+      "literature": {
+        "status": "probably known",
+        "url": null,
+        "note": "This is a small instance of counting subset-sum solutions, a routine finite check: an even total needs an even number of these odd numbers, only the pairs 5+13 and 7+11 give 18, and any four add to at least 26. The search results cover subset-sum algorithms and two-prime partitions in general, but none of the titles or abstracts shown states this particular count."
+      }
+    },
+    {
+      "title": "The doubling passes the cube of twenty digits",
+      "meaning": "The number of choices from n numbers, 2^n - 1, exceeds n^3 times the natural log of 10^20 once n is 19 or more (the dream's 8000 times 46.05 is the case n = 20). So a search that tries every choice soon outruns any fixed cube-sized budget.",
+      "link_to_problem": "It shows why trying all combinations cannot be the shortcut: the doubling outgrows a work bound that grows like a power of the list's length.",
+      "lhs": "2^n - 1",
+      "relation": ">",
+      "rhs": "n^3*log(10^20)",
+      "parameters": [
+        {
+          "name": "n",
+          "kind": "integer",
+          "low": 20.0,
+          "high": 200.0
+        }
+      ],
+      "modulus": null,
+      "tolerance": null,
+      "result": {
+        "verdict": "survived",
+        "reason": "No counterexample found at 24 test points.",
+        "latex": "2^{n} - 1 > n^{3} \\, \\log\\left(10^{20}\\right)",
+        "points": 24,
+        "digits": null,
+        "counterexample": null
+      },
+      "literature": {
+        "status": "probably known",
+        "url": null,
+        "note": "This is a routine explicit case of the standard fact that exponential growth overtakes any fixed multiple of a cube; direct calculation gives failure at n = 18 (262143 against about 268577) and success from n = 19 (524287 against about 315900). That the general fact is standard is from memory, as no search result shown states this inequality or its threshold."
+      }
+    }
+  ],
+  "diary": {
+    "entry": "At the tank the priest levelled his camphor by feel, and I tried the same on 3, 5, 8, 13: twenty-one came at once from 8 and 13, but twenty-two is not among the sixteen sums, and neither odd and even nor division by three or five forbids it, so that lock has no small key I can see. On the verandah I found exactly two ways to make 18 from 3, 5, 7, 11, 13 (5 and 13, 7 and 11), the coefficient of x^18 in the product of the (1 + x^k). The table of sums reached grows only as the list times the target, which is no help when the target has twenty digits. The buyer at the boats could never make eleven annas from even coins, and the dream promised me a key 'small as a bead' for the twenty digits; I have written it down but not tested it, and I do not trust it.",
+    "motif": "brass balance that will not level"
+  }
+}
