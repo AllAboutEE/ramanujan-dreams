@@ -9,7 +9,7 @@ A simulated mathematician lives one day, dreams, and wakes with formulas. Ordina
 ## How it works
 
 1. The oldest open issue labelled `problem`, written by the repo owner, reaches him as a letter.
-2. He lives three scenes of a day in 1912-1919 and gets stuck on the problem.
+2. He lives three scenes of a day in his last year, 1919-1920, when he knew all his own work, and gets stuck on the problem.
 3. A separate dream step sees only scraps: where he got stuck, pieces of the day, and random old memories.
 4. On waking he writes down up to five claims in a small formula language.
 5. [`checker.py`](src/ramanujan/checker.py) tests each one numerically. A search of two research-paper databases, arXiv and OpenAlex, then checks whether survivors are already known.

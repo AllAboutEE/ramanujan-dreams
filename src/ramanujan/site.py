@@ -10,7 +10,7 @@ from string import Template
 import yaml
 
 from .llm import read_jsonl
-from .pipeline import load_days, shown_verdict, verdict_label
+from .pipeline import HOME_AGAIN, load_days, shown_verdict, verdict_label
 
 VERDICTS = ("proven", "survived", "inconclusive", "refuted", "trivial")
 
@@ -37,7 +37,7 @@ def build(root, data, config, out):
     front.append(_day(latest) if latest else
                  '<section class="empty"><h1>He has not dreamed yet</h1>'
                  "<p>His first day will appear here after the first run.</p></section>")
-    front += [_claims_table(days), _archive(days)]
+    front += [_claims_table(days), _archive(days, str(config.get("start_date", "")))]
     page("index.html", "Ramanujan Dreams", latest, "\n".join(front), "")
     for i, day in enumerate(days):
         body = _day(day) + _neighbours(days, i)
@@ -56,7 +56,7 @@ def _day_json(day):
         return "null"
     slim = {
         "date": _long_date(day["date"]),
-        "abroad": day["date"] >= "1914-03-17",
+        "abroad": "1914-03-17" <= day["date"] < HOME_AGAIN,
         "scenes": [{k: s[k] for k in ("place", "time", "weather", "activity", "speech")} for s in day["scenes"]],
         "claims": [{"latex": c["result"]["latex"], "title": c["title"], "verdict": shown_verdict(c)}
                    for c in day["claims"]],
@@ -158,12 +158,23 @@ def _claims_table(days):
 <tbody>{''.join(rows)}</tbody></table></div></section>"""
 
 
-def _archive(days):
+def _archive(days, start):
+    """This story's days, then any from an earlier run under their own heading."""
     if len(days) < 2:
         return ""
-    items = "".join(f'<li><a href="days/{d["date"]}.html">{_long_date(d["date"])}</a> '
-                    f'{escape(d["diary"]["motif"])}</li>' for d in reversed(days))
-    return f'<section class="archive"><h2>Past days</h2><ul>{items}</ul></section>'
+    item = lambda d: (f'<li><a href="days/{d["date"]}.html">{_long_date(d["date"])}</a> '
+                      f'{escape(d["diary"]["motif"])}</li>')
+    now = [d for d in reversed(days) if d["date"] >= start]
+    before = [d for d in reversed(days) if d["date"] < start]
+    html = '<section class="archive">'
+    if now:
+        html += f"<h2>Past days</h2><ul>{''.join(map(item, now))}</ul>"
+    if before:
+        html += (f"<h2>An earlier run, set in {before[-1]['date'][:4]}</h2>"
+                 f"<p>He began at the Madras Port Trust and knew only his early work.</p>"
+                 f"<ul>{''.join(map(item, before))}</ul>")
+    return html + "</section>"
+
 
 
 def _neighbours(days, i):

@@ -5,7 +5,7 @@ import subprocess
 
 from .pipeline import NOTICE, claims_markdown
 
-ENDING = "The simulation has reached 1919"
+ENDING = "The simulation has reached its end"
 
 
 def gh(*args, body=None):

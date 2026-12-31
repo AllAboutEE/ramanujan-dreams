@@ -48,6 +48,16 @@ periods:
     facts:
       - He has been seriously ill and spends long spells in nursing homes. (MT)
       - With Hardy he studies the number of partitions of n. (WP)
+  - name: Back in India
+    start: 1919-03-13
+    end: 1920-04-26
+    places: [home_madras, temple, beach]
+    people: [his wife Janaki, his family, visitors from Madras, G. H. Hardy (by letter)]
+    facts:
+      - He sailed from England on 27 February 1919 and reached India on 13 March. (MT)
+      - His health is very poor. (MT)
+      - He is a Fellow of the Royal Society and a Fellow of Trinity College, Cambridge. (MT)
+      - He keeps working, filling sheet after sheet with formulas. (WP)
 events:
   - {date: 1912-03-01, text: "First day as a clerk at the Madras Port Trust. (MT)"}
   - {date: 1912-11-12, text: "C. L. T. Griffith writes to M. J. M. Hill in London about Ramanujan's work. (MT)"}
@@ -60,3 +70,5 @@ events:
   - {date: 1918-05-02, text: "He is elected a Fellow of the Royal Society. (MT, WP)"}
   - {date: 1918-10-13, text: "This month he is elected a Fellow of Trinity College. (MT, WP)"}
   - {date: 1919-02-27, text: "He sails for India. (MT)"}
+  - {date: 1919-03-13, text: "He reaches India. (MT)"}
+  - {date: 1920-01-15, text: "This month he writes his last letters to Hardy, still full of new ideas. (WP)"}

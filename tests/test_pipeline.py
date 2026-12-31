@@ -1,5 +1,5 @@
 import json
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace as NS
 
@@ -10,7 +10,7 @@ from ramanujan.llm import BudgetExceeded, Claude, Copilot, Ledger, NoUsableAnswe
 from ramanujan.models import Diary
 from ramanujan.pipeline import Day, load_config, load_days
 from ramanujan.rehearsal import Rehearsal
-from ramanujan.site import build
+from ramanujan.site import _day_json, build
 
 ROOT = Path(__file__).parent.parent
 CONFIG = load_config(ROOT)
@@ -26,7 +26,7 @@ def live(tmp_path, count=1, claude=None, problem=PROBLEM):
 def test_a_full_day_is_saved(tmp_path):
     record = live(tmp_path)
     assert [c["result"]["verdict"] for c in record["claims"]] == ["survived", "refuted", "inconclusive", "trivial"]
-    folder = tmp_path / "days" / "1912-03-01"
+    folder = tmp_path / "days" / "1919-03-15"
     assert json.loads((folder / "day.json").read_text()) == record
     assert "An AI simulation" in (folder / "journal.md").read_text()
     assert len(read_jsonl(tmp_path / "memory.jsonl")) == 1
@@ -37,10 +37,10 @@ def test_verdicts_and_memories_carry_over(tmp_path):
     live(tmp_path)
     second = Rehearsal(1)
     record = live(tmp_path, claude=second)
-    assert record["date"] == "1912-03-08"
+    assert record["date"] == "1919-03-22"
     slate = next(p for step, _, p in second.asked if step == "slate")
     assert "The rope's remainder" in slate and "refuted" in slate and "n = 0" in slate
-    assert "1912-03-01: The rope would not leave me" in slate
+    assert "1919-03-15: The rope would not leave me" in slate
 
 
 def test_a_failure_leaves_no_partial_day(tmp_path):
@@ -50,12 +50,30 @@ def test_a_failure_leaves_no_partial_day(tmp_path):
     with pytest.raises(NoUsableAnswer):
         live(tmp_path, claude=Broken())
     assert load_days(tmp_path) == [] and not (tmp_path / "memory.jsonl").exists()
-    assert live(tmp_path)["date"] == "1912-03-01"
+    assert live(tmp_path)["date"] == "1919-03-15"
+
+
+def test_an_earlier_run_is_not_his_past(tmp_path):
+    first = live(tmp_path)
+    old = tmp_path / "days/1912-03-01"
+    (tmp_path / "days/1919-03-15").rename(old)
+    (old / "day.json").write_text(json.dumps({**first, "date": "1912-03-01"}))
+    memory = tmp_path / "memory.jsonl"
+    memory.write_text(memory.read_text().replace('"date": "1919-03-15"', '"date": "1912-03-01"'))
+    second = Rehearsal(1)
+    assert live(tmp_path, claude=second)["date"] == "1919-03-15"
+    slate = next(p for step, _, p in second.asked if step == "slate")
+    assert "1912" not in slate and "He reaches India" in slate
+
+
+def test_he_wears_a_dhoti_again_in_india():
+    assert [json.loads(_day_json({"date": d, "scenes": [], "claims": []}))["abroad"]
+            for d in ("1913-01-01", "1915-01-01", "1919-03-15")] == [False, True, False]
 
 
 def test_the_clock_stops_at_the_end():
-    assert world.next_date(CONFIG, [{"date": "1919-02-20"}]) == date(1919, 2, 27)
-    assert world.next_date(CONFIG, [{"date": "1919-02-27"}]) is None
+    assert world.next_date(CONFIG, [{"date": "1920-04-04"}]) == date(1920, 4, 11)
+    assert world.next_date(CONFIG, [{"date": "1920-04-11"}]) is None
 
 
 def test_every_date_has_a_setting():
@@ -67,8 +85,11 @@ def test_every_date_has_a_setting():
         assert found["places"]
         seen += found["events"]
         days.append({"date": today.isoformat()})
-    assert len(days) > 350
-    assert len(seen) == len(timeline["events"])
+    assert len(days) == 58 and "He reaches India. (MT)" in seen
+    # Every event between a week before the start and the end is shown on some day.
+    story = [e for e in timeline["events"]
+             if CONFIG["start_date"] - timedelta(days=7) < e["date"] <= CONFIG["end_date"]]
+    assert len(seen) == len(story) == 2
 
 
 def test_scenes_stay_in_the_right_country():
@@ -215,7 +236,7 @@ def test_copilot_respects_the_run_limit(tmp_path):
 
 def test_page_escapes_text_from_claude(tmp_path):
     live(tmp_path)
-    path = tmp_path / "days/1912-03-01/day.json"
+    path = tmp_path / "days/1919-03-15/day.json"
     nasty = "</script><script>alert(1)</script>"
     path.write_text(path.read_text().replace("Every fifth lamp has gone out.", nasty)
                     .replace("Lamps in fives", nasty).replace("The rope uncoils", nasty))

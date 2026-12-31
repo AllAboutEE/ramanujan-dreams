@@ -15,6 +15,8 @@ from .llm import BudgetExceeded, NoUsableAnswer, read_jsonl
 from .models import DayPlan, Diary, Dream, Literature, Queries, Scene, Waking
 
 MAX_CLAIMS = 5
+# He reached India again on 13 March 1919 (MacTutor).
+HOME_AGAIN = "1919-03-13"
 NOTEBOOK = "No letter has come. He is following his own notebook, picking up whatever nags at him most."
 
 
@@ -37,8 +39,10 @@ class Day:
         self.search = search
         self.root, self.data, self.config, self.claude = Path(root), Path(data), config, claude
         self.problem = problem
-        self.days = load_days(data)
-        self.memories = read_jsonl(self.data / "memory.jsonl")
+        # Only this story's days are his past. Days from an earlier run stay on the page.
+        start = str(config.get("start_date", ""))
+        self.days = [d for d in load_days(data) if d["date"] >= start]
+        self.memories = [m for m in read_jsonl(self.data / "memory.jsonl") if m["date"] >= start]
         self.seed = seed if seed is not None else random.SystemRandom().randrange(2**32)
         self.rng = random.Random(self.seed)
 
@@ -105,7 +109,7 @@ class Day:
         # Hardy's first request for proofs reached Madras at the end of February 1913.
         if self.today.isoformat() < "1913-03-01":
             source = "S. Narayana Aiyar has gone over some of his older formulas and returns the slate"
-        elif self.today.isoformat() < "1914-04-14":
+        elif self.today.isoformat() < "1914-04-14" or self.today.isoformat() >= HOME_AGAIN:
             source = "A letter from G. H. Hardy has come about some of his older formulas"
         else:
             source = "G. H. Hardy has gone over some of his older formulas with him"

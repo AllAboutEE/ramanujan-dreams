@@ -40,7 +40,7 @@ def test_proven_formulas_are_marked_everywhere(data, tmp_path):
 
 
 @pytest.mark.parametrize("today, messenger", [("1912-04-01", "Narayana Aiyar"), ("1913-06-01", "letter from G. H. Hardy"),
-                                              ("1915-01-01", "Hardy has gone over")])
+                                              ("1915-01-01", "Hardy has gone over"), ("1919-06-01", "letter from G. H. Hardy")])
 def test_proof_news_reaches_him_through_the_right_person(data, today, messenger):
     life = Day(".", data, CONFIG, None)
     life.today = date.fromisoformat(today)

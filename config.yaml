@@ -21,8 +21,10 @@ max_per_proof_session: 5.00
 max_proofs_per_month: 20.00
 
 # The simulated clock
-start_date: 1912-03-01
-end_date: 1919-02-27
+# His last year, back in India, when he knew everything he would ever find.
+# It stops two weeks before his death on 26 April 1920. Earlier days stay on the page.
+start_date: 1919-03-15
+end_date: 1920-04-11
 days_per_run: 7
 
 # Donations. The panel stays hidden until this is set, e.g. https://ko-fi.com/yourname
